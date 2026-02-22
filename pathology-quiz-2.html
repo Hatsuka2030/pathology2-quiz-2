@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>病理学 第2章（免疫編） 演習問題</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--accent:#a78bfa;--accent2:#818cf8;--accent-dim:rgba(167,139,250,0.12);--text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--red:#f87171;--orange:#fb923c;--yellow:#fbbf24;--green:#4ade80;--correct-bg:rgba(74,222,128,0.1);--wrong-bg:rgba(248,113,113,0.1);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.7;}
+#app{display:grid;grid-template-columns:1fr 300px;min-height:100vh;gap:0;}
+#main-panel{padding:28px 32px;border-right:1px solid var(--border);overflow-y:auto;max-height:100vh;}
+#wrong-panel{background:var(--bg2);padding:20px 16px;overflow-y:auto;max-height:100vh;position:sticky;top:0;}
+.app-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:20px;}
+.app-title span{color:var(--accent);}
+#progress-wrap{margin-bottom:20px;}
+.progress-label{font-size:12px;color:var(--text3);margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-bar-bg{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden;}
+.progress-bar-fill{height:6px;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px;transition:width 0.4s ease;}
+#nav-bar{display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap;}
+.nav-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-size:13px;transition:all 0.15s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+.nav-btn.primary{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+#jump-input{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;width:60px;font-size:13px;text-align:center;font-family:'Noto Sans JP',sans-serif;}
+#jump-input:focus{outline:none;border-color:var(--accent);}
+.nav-sep{color:var(--border);margin:0 4px;}
+.action-btn{padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-family:'Noto Sans JP',sans-serif;border:1px solid;transition:all 0.15s;}
+.btn-reset{background:rgba(248,113,113,0.1);border-color:var(--red);color:var(--red);}
+.btn-reset:hover{background:rgba(248,113,113,0.2);}
+.btn-restart{background:rgba(129,140,248,0.1);border-color:var(--accent2);color:var(--accent2);}
+.btn-restart:hover{background:rgba(129,140,248,0.2);}
+.mode-badge{font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;font-weight:600;}
+.mode-quiz{background:rgba(167,139,250,0.15);color:var(--accent);}
+.mode-review{background:rgba(251,191,36,0.15);color:var(--yellow);}
+#question-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px;}
+.q-meta{display:flex;gap:10px;align-items:center;margin-bottom:14px;}
+.q-num{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--accent);}
+.q-tag{font-size:11px;padding:2px 8px;border-radius:4px;background:rgba(167,139,250,0.1);color:var(--accent);letter-spacing:1px;}
+.q-text{font-size:15px;color:var(--text);line-height:1.8;}
+.q-hint{font-size:12px;color:var(--yellow);margin-top:10px;}
+#options-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.opt{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;cursor:pointer;transition:all 0.15s;display:flex;align-items:flex-start;gap:12px;font-size:14px;}
+.opt:hover:not(.disabled){border-color:var(--accent);background:var(--accent-dim);}
+.opt.selected{border-color:var(--accent2);background:rgba(129,140,248,0.12);}
+.opt.correct{border-color:var(--green)!important;background:var(--correct-bg)!important;}
+.opt.wrong{border-color:var(--red)!important;background:var(--wrong-bg)!important;}
+.opt.disabled{cursor:not-allowed;}
+.opt-label{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--text3);min-width:22px;}
+.opt.selected .opt-label{color:var(--accent2);}
+.opt.correct .opt-label{color:var(--green);}
+.opt.wrong .opt-label{color:var(--red);}
+.opt-text{flex:1;}
+#submit-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:10px;color:#fff;font-family:'Noto Sans JP',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:opacity 0.15s;margin-bottom:14px;}
+#submit-btn:hover{opacity:0.88;}
+#submit-btn:disabled{opacity:0.3;cursor:not-allowed;}
+#result-box{border-radius:10px;padding:14px 18px;font-size:14px;margin-bottom:14px;display:none;}
+#result-box.show{display:block;}
+#result-box.correct{background:var(--correct-bg);border:1px solid var(--green);color:var(--green);}
+#result-box.wrong{background:var(--wrong-bg);border:1px solid var(--red);color:var(--red);}
+.result-title{font-weight:700;font-size:16px;margin-bottom:4px;}
+.result-answer{font-size:13px;color:var(--text2);margin-top:6px;}
+#explanation-box{border-radius:10px;padding:18px 20px;font-size:13px;margin-bottom:14px;display:none;background:var(--bg3);border:1px solid var(--border);line-height:1.9;}
+#explanation-box.show{display:block;}
+.exp-answer{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.exp-section{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;margin-top:10px;}
+.exp-body{color:var(--text2);margin-bottom:6px;}
+.exp-why{color:var(--text2);padding:10px 14px;background:var(--bg2);border-radius:8px;border-left:3px solid var(--accent2);margin-top:8px;}
+.exp-why strong,.exp-body strong{color:var(--text);}
+#completion-screen{display:none;text-align:center;padding:60px 20px;}
+#completion-screen.show{display:block;}
+.comp-icon{font-size:60px;margin-bottom:20px;}
+.comp-title{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--accent);margin-bottom:10px;}
+.comp-sub{color:var(--text2);margin-bottom:30px;}
+.comp-stats{display:flex;justify-content:center;gap:30px;margin-bottom:30px;}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 24px;text-align:center;}
+.stat-num{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;}
+.stat-label{font-size:12px;color:var(--text3);}
+.panel-title{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;}
+.wrong-empty{color:var(--text3);font-size:13px;text-align:center;padding:30px 0;}
+.wrong-group{margin-bottom:18px;}
+.wrong-group-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;padding:4px 0;}
+.stars-3 .wrong-group-label{color:var(--red);}
+.stars-2 .wrong-group-label{color:var(--orange);}
+.stars-1 .wrong-group-label{color:var(--yellow);}
+.wrong-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all 0.15s;margin-bottom:4px;background:var(--bg3);}
+.wrong-item:hover{border-color:var(--border);background:var(--bg);}
+.wrong-item.active{border-color:var(--accent)!important;background:var(--accent-dim)!important;}
+.wi-num{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text);min-width:28px;}
+.wi-text{font-size:11px;color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wi-stars{font-size:11px;}
+.stars-3 .wi-stars{color:var(--red);}
+.stars-2 .wi-stars{color:var(--orange);}
+.stars-1 .wi-stars{color:var(--yellow);}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+@media(max-width:700px){#app{grid-template-columns:1fr;}#wrong-panel{max-height:200px;border-top:1px solid var(--border);}#main-panel{max-height:none;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="main-panel">
+    <div class="app-title">病理学 第2章 <span>免疫編</span> 演習問題</div>
+    <div id="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">問題 1 / 80</span>
+        <span id="mode-badge" class="mode-badge mode-quiz">QUIZ</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div id="nav-bar">
+      <button class="nav-btn" id="btn-prev" onclick="goTo(state.currentIndex-1)">◀ 前へ</button>
+      <input type="number" id="jump-input" min="1" max="80" placeholder="番号" onchange="jumpTo(this.value)">
+      <button class="nav-btn" onclick="jumpTo(document.getElementById('jump-input').value)">移動</button>
+      <button class="nav-btn" id="btn-next" onclick="goTo(state.currentIndex+1)">次へ ▶</button>
+      <span class="nav-sep">|</span>
+      <button class="action-btn btn-restart" onclick="restartAll()">🔄 最初から</button>
+      <button class="action-btn btn-reset" onclick="resetAll()">🗑️ 全リセット</button>
+    </div>
+    <div id="quiz-area">
+      <div id="question-box">
+        <div class="q-meta">
+          <span class="q-num" id="q-num">Q1</span>
+          <span class="q-tag" id="q-tag">単一選択</span>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="q-hint" id="q-hint"></div>
+      </div>
+      <div id="options-list"></div>
+      <button id="submit-btn" onclick="submitAnswer()">回答する</button>
+      <div id="result-box"></div>
+      <div id="explanation-box"></div>
+      <div id="nav-bar2" style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px;">
+        <button class="nav-btn primary" id="btn-next2" onclick="goTo(state.currentIndex+1)" style="display:none;">次の問題 ▶</button>
+      </div>
+    </div>
+    <div id="completion-screen">
+      <div class="comp-icon" id="comp-icon">🎉</div>
+      <div class="comp-title" id="comp-title">全問完了！</div>
+      <div class="comp-sub" id="comp-sub"></div>
+      <div class="comp-stats" id="comp-stats"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="action-btn btn-restart" onclick="restartAll()">🔄 もう一度全問解く</button>
+        <button class="action-btn btn-reset" onclick="resetAll()">🗑️ 全リセット</button>
+        <button id="btn-review" class="action-btn" style="background:rgba(251,191,36,0.1);border-color:#fbbf24;color:#fbbf24;" onclick="startReview()">📚 間違えた問題を復習</button>
+      </div>
+    </div>
+  </div>
+  <div id="wrong-panel">
+    <div class="panel-title">間違えた問題</div>
+    <div id="wrong-list"></div>
+  </div>
+</div>
+<script>
+// ============================================================
+// 問題データ (80問)
+// ============================================================
+const QUESTIONS = [
+{id:1,text:"獲得免疫反応の特徴として正しいものを1つ選べ。",options:["A. 初回の感染直後に最大の防御能を発揮する","B. 特定の病原体に対する反応は、二度目の感染時に増強される","C. 好中球とマクロファージが主役である","D. 免疫学的記憶は形成されない","E. 抗原特異性は低い"],correct:[1],multi:false},
+{id:2,text:"自然免疫に関与する細胞や因子として正しいものを2つ選べ。",options:["A. 補体","B. Tリンパ球","C. Bリンパ球","D. ナチュラルキラー（NK）細胞","E. 形質細胞"],correct:[0,3],multi:true},
+{id:3,text:"マクロファージが発現する受容体のうち、グラム陰性菌のリポ多糖（LPS）の認識に関与するものはどれか。1つ選べ。",options:["A. SR-A","B. MARCO","C. CD14","D. Fc受容体","E. 補体受容体"],correct:[2],multi:false},
+{id:4,text:"ナチュラルキラー（NK）細胞の活性化を抑制するシグナルに関与する分子はどれか。1つ選べ。",options:["A. NKG2D","B. MICA/B","C. MHC class I分子","D. Fasリガンド","E. IL-12"],correct:[2],multi:false},
+{id:5,text:"一次リンパ組織（中枢リンパ組織）に分類される臓器を2つ選べ。",options:["A. 骨髄","B. 脾臓","C. 胸腺","D. リンパ節","E. 扁桃"],correct:[0,2],multi:true},
+{id:6,text:"抗体の機能の一つであるオプソニン化（opsonization）の説明として正しいものを1つ選べ。",options:["A. 抗体がウイルスに結合して細胞への吸着を阻害すること","B. 抗体が結合した病原体を食細胞が貪食しやすくなること","C. 抗原抗体複合体が補体を活性化して膜侵襲複合体を作ること","D. 抗体が肥満細胞に結合して脱顆粒を誘導すること","E. 抗体が毒素を中和すること"],correct:[1],multi:false},
+{id:7,text:"免疫グロブリンG（IgG）分子の構造について正しい記述を1つ選べ。",options:["A. 軽鎖2本と重鎖2本からなる","B. 5つの単量体が結合した五量体である","C. 重鎖はα鎖である","D. 抗原結合部位はFc部分にある","E. J鎖を含んでいる"],correct:[0],multi:false},
+{id:8,text:"血中において五量体を形成している免疫グロブリンはどれか。1つ選べ。",options:["A. IgG","B. IgA","C. IgM","D. IgD","E. IgE"],correct:[2],multi:false},
+{id:9,text:"分泌型IgAの特徴として正しいものを1つ選べ。",options:["A. 粘液中ではなく血中に最も多く存在する","B. 単量体として分泌される","C. 分泌因子（secretory component）が結合している","D. 胎盤を通過して胎児に移行する","E. 補体活性化能がIgGより高い"],correct:[2],multi:false},
+{id:10,text:"補体系の活性化経路のうち、抗原抗体複合体によって開始される経路はどれか。1つ選べ。",options:["A. 第二経路","B. レクチン経路","C. 古典経路","D. 代替経路","E. 固有経路"],correct:[2],multi:false},
+{id:11,text:"補体活性化の過程で生じ、アナフィラトキシンとして働く因子を2つ選べ。",options:["A. C1q","B. C3a","C. C3b","D. C5a","E. C5b-9"],correct:[1,3],multi:true},
+{id:12,text:"補体の膜侵襲複合体（MAC）による細胞傷害の機序はどれか。1つ選べ。",options:["A. 細胞のアポトーシス誘導","B. 細胞膜への孔の形成による溶解","C. 食細胞による貪食の促進","D. 炎症性サイトカインの産生誘導","E. ウイルス複製の阻害"],correct:[1],multi:false},
+{id:13,text:"免疫グロブリン遺伝子の再構成において、遺伝子断片の結合部にヌクレオチドを挿入し、多様性を生み出す酵素はどれか。1つ選べ。",options:["A. RAG1","B. RAG2","C. AID","D. TdT","E. DNAリガーゼ"],correct:[3],multi:false},
+{id:14,text:"B細胞抗原受容体（BCR）のシグナル伝達に関与する分子はどれか。1つ選べ。",options:["A. CD3","B. Igα/Igβ","C. ζ鎖","D. CD28","E. CTLA-4"],correct:[1],multi:false},
+{id:15,text:"免疫グロブリンのクラススイッチおよび体細胞高頻度突然変異に必須の酵素はどれか。1つ選べ。",options:["A. RAG1","B. TdT","C. AID","D. カスパーゼ","E. テロメラーゼ"],correct:[2],multi:false},
+{id:16,text:"リンパ節において、Bリンパ球が主に局在する部位はどれか。1つ選べ。",options:["A. 傍濾胞領域","B. 髄質","C. 濾胞","D. 辺縁洞","E. 門"],correct:[2],multi:false},
+{id:17,text:"リンパ節の傍濾胞領域にTリンパ球や樹状細胞を誘導するケモカインはどれか。1つ選べ。",options:["A. CXCL13","B. CCL19","C. CCL28","D. CXCL8","E. CCL11"],correct:[1],multi:false},
+{id:18,text:"脾臓の構造について、Tリンパ球が主に集積している部位はどれか。1つ選べ。",options:["A. 赤脾髄","B. 脾柱","C. 脾洞","D. 中心動脈周囲リンパ鞘","E. 濾胞"],correct:[3],multi:false},
+{id:19,text:"胸腺におけるTリンパ球の選択過程で、自己MHC分子と自己ペプチドの複合体を適度に認識できる細胞が生き残る仕組みを何と呼ぶか。1つ選べ。",options:["A. 負の選択","B. 正の選択","C. クローン除去","D. アナジー","E. 受容体編集"],correct:[1],multi:false},
+{id:20,text:"胸腺における負の選択によって除去される細胞はどれか。1つ選べ。",options:["A. 自己MHC分子を全く認識できない細胞","B. 自己MHC分子と自己ペプチドに強く反応する細胞","C. 外来抗原に対して反応する細胞","D. CD4とCD8の両方を発現する細胞","E. 制御性T細胞"],correct:[1],multi:false},
+{id:21,text:"制御性T細胞（Treg）の分化と機能維持に必須の転写因子はどれか。1つ選べ。",options:["A. T-bet","B. GATA-3","C. RORγt","D. FoxP3","E. Bcl-6"],correct:[3],multi:false},
+{id:22,text:"IPEX症候群（多発性内分泌障害・腸症症候群）の原因となる遺伝子変異はどれか。1つ選べ。",options:["A. Aire","B. FoxP3","C. CD40L","D. Btk","E. RAG"],correct:[1],multi:false},
+{id:23,text:"MHC class I分子が提示するペプチドの主な由来はどれか。1つ選べ。",options:["A. エンドサイトーシスで取り込まれた細胞外タンパク質","B. 細胞質内で合成されたタンパク質","C. リソソームで分解されたタンパク質","D. 補体成分","E. 細胞膜表面の糖鎖"],correct:[1],multi:false},
+{id:24,text:"MHC class II分子が提示するペプチドの主な由来はどれか。1つ選べ。",options:["A. 細胞質内で合成されたウイルスタンパク質","B. プロテアソームで分解された細胞内タンパク質","C. エンドサイトーシスで取り込まれた細胞外タンパク質","D. 核内タンパク質","E. ミトコンドリアタンパク質"],correct:[2],multi:false},
+{id:25,text:"細胞質で生じたペプチドを小胞体内へ輸送するトランスポーターはどれか。1つ選べ。",options:["A. TAP","B. CLIP","C. DM","D. CD1","E. FcRn"],correct:[0],multi:false},
+{id:26,text:"樹状細胞が、細胞外から取り込んだ抗原をMHC class I分子に提示し、CD8陽性T細胞を活性化する現象を何と呼ぶか。1つ選べ。",options:["A. オートファジー","B. クラススイッチ","C. クロスプレゼンテーション","D. 共刺激","E. アナジー"],correct:[2],multi:false},
+{id:27,text:"ナイーブCD4陽性T細胞からTh1細胞への分化を誘導する主要なサイトカインはどれか。1つ選べ。",options:["A. IL-4","B. IL-5","C. IL-10","D. IL-12","E. TGF-β"],correct:[3],multi:false},
+{id:28,text:"Th2細胞への分化を促進し、Th1分化を抑制するサイトカインはどれか。1つ選べ。",options:["A. IL-2","B. IL-4","C. IL-12","D. IFN-γ","E. TNF-α"],correct:[1],multi:false},
+{id:29,text:"Th17細胞が産生し、炎症局所への好中球動員などを促進するサイトカインはどれか。1つ選べ。",options:["A. IL-2","B. IL-4","C. IL-10","D. IL-17","E. IFN-γ"],correct:[3],multi:false},
+{id:30,text:"リンパ球のホーミングに関与する接着分子とケモカイン受容体の組み合わせで、ナイーブT細胞がリンパ節へ移動する際に用いるものはどれか。1つ選べ。",options:["A. L-セレクチンとCCR7","B. E-セレクチンとCXCR3","C. P-セレクチンとCCR5","D. VLA-4とCCR9","E. LFA-1とCXCR5"],correct:[0],multi:false},
+{id:31,text:"皮膚の炎症局所に浸潤するエフェクターT細胞が発現するホーミング受容体（CLA）は、何のリガンドか。1つ選べ。",options:["A. P-セレクチン糖タンパク質リガンド-1（PSGL-1）の修飾物","B. インテグリン","C. ケモカイン受容体","D. カドヘリン","E. 免疫グロブリンスーパーファミリー"],correct:[0],multi:false},
+{id:32,text:"IgGのFc部分に対する高親和性受容体であり、単球やマクロファージに発現しているものはどれか。1つ選べ。",options:["A. FcγRI","B. FcγRIIb","C. FcγRIIIa","D. FcεRI","E. FcαR"],correct:[0],multi:false},
+{id:33,text:"Bリンパ球に発現し、抗原抗体複合体が結合することで抗体産生を抑制するFc受容体はどれか。1つ選べ。",options:["A. FcγRI","B. FcγRIIa","C. FcγRIIb","D. FcγRIIIa","E. FcεRI"],correct:[2],multi:false},
+{id:34,text:"胎盤に発現し、母体のIgGを胎児へ輸送する役割を持つ受容体はどれか。1つ選べ。",options:["A. FcγRI","B. FcγRII","C. FcγRIII","D. FcRn","E. Poly-Ig receptor"],correct:[3],multi:false},
+{id:35,text:"同種移植における急性拒絶反応の主なメカニズムとして正しいものを1つ選べ。",options:["A. 既存の抗体による超急性拒絶","B. Tリンパ球による移植片の認識と攻撃","C. 移植片による宿主組織への攻撃（GVHD）","D. 慢性的な線維化","E. 免疫複合体の沈着"],correct:[1],multi:false},
+{id:36,text:"移植片対宿主病（GVHD）が起こる状況として正しいものを1つ選べ。",options:["A. 腎移植後、宿主のT細胞が移植腎を攻撃する","B. 骨髄移植後、ドナー由来のT細胞が免疫抑制状態の宿主組織を攻撃する","C. 心移植後、冠動脈硬化症が進行する","D. 輸血後、宿主の抗体がドナー赤血球を破壊する","E. 角膜移植後、拒絶反応が起こる"],correct:[1],multi:false},
+{id:37,text:"X連鎖無ガンマグロブリン血症（XLA）の原因遺伝子産物はどれか。1つ選べ。",options:["A. アデノシンデアミナーゼ（ADA）","B. 共通γ鎖","C. ブルトン型チロシンキナーゼ（Btk）","D. CD40リガンド","E. NADPHオキシダーゼ"],correct:[2],multi:false},
+{id:38,text:"重症複合型免疫不全症候群（SCID）の中で、X連鎖性遺伝を示し、最も頻度が高い原因遺伝子はどれか。1つ選べ。",options:["A. ADA","B. サイトカイン受容体共通γ鎖","C. RAG1/2","D. CD3","E. MHC class II"],correct:[1],multi:false},
+{id:39,text:"慢性肉芽腫症（CGD）の病態として正しいものを1つ選べ。",options:["A. T細胞の欠損","B. 抗体産生の欠如","C. 食細胞の活性酸素産生能の欠損","D. 補体成分の欠損","E. NK細胞の機能不全"],correct:[2],multi:false},
+{id:40,text:"HIV（ヒト免疫不全ウイルス）が標的細胞に吸着・侵入する際に結合する受容体と副受容体の組み合わせとして正しいものを1つ選べ。",options:["A. CD8 と CXCR4","B. CD4 と CCR5 または CXCR4","C. CD3 と CCR7","D. CD19 と CXCR5","E. CD56 と CX3CR1"],correct:[1],multi:false},
+{id:41,text:"エイズ（AIDS）の発症期に見られる免疫学的特徴として正しいものを1つ選べ。",options:["A. CD4陽性Tリンパ球の著明な減少","B. CD8陽性Tリンパ球の増加","C. Bリンパ球の消失","D. NK細胞の増加","E. 好中球の増加"],correct:[0],multi:false},
+{id:42,text:"I型アレルギー（即時型）に関与する免疫グロブリンはどれか。1つ選べ。",options:["A. IgG","B. IgM","C. IgA","D. IgD","E. IgE"],correct:[4],multi:false},
+{id:43,text:"肥満細胞の脱顆粒により放出され、血管透過性亢進や平滑筋収縮を引き起こすケミカルメディエーターはどれか。2つ選べ。",options:["A. ヒスタミン","B. インターフェロンγ","C. ロイコトリエン","D. IL-2","E. TGF-β"],correct:[0,2],multi:true},
+{id:44,text:"II型アレルギー（抗体依存性細胞傷害型）の機序として正しいものを2つ選べ。",options:["A. 補体の活性化による膜侵襲複合体の形成","B. IgE抗体を介した肥満細胞の脱顆粒","C. マクロファージによるオプソニン化貪食","D. 免疫複合体の組織沈着","E. 感作T細胞による直接傷害"],correct:[0,2],multi:true},
+{id:45,text:"II型アレルギーに分類される疾患はどれか。1つ選べ。",options:["A. 花粉症","B. 特発性血小板減少性紫斑病（ITP）","C. 血清病","D. ツベルクリン反応","E. 全身性エリテマトーデス（SLE）"],correct:[1],multi:false},
+{id:46,text:"III型アレルギー（免疫複合体型）の機序による疾患はどれか。1つ選べ。",options:["A. 気管支喘息","B. 橋本病","C. 急性糸球体腎炎","D. 接触皮膚炎","E. 胎児赤芽球症"],correct:[2],multi:false},
+{id:47,text:"IV型アレルギー（遅延型）の主役となる細胞はどれか。1つ選べ。",options:["A. 肥満細胞","B. 形質細胞","C. 感作Tリンパ球","D. 好中球","E. NK細胞"],correct:[2],multi:false},
+{id:48,text:"自己免疫疾患の発症機序の一つである「分子相同性（molecular mimicry）」の説明として正しいものを1つ選べ。",options:["A. 隠蔽されていた自己抗原が放出されること","B. 微生物の抗原が自己抗原と類似した構造を持つために交差反応が起こること","C. 制御性T細胞の機能が低下すること","D. 多クローン性のB細胞活性化が起こること","E. エピトープ・スプレディングが起こること"],correct:[1],multi:false},
+{id:49,text:"関節リウマチ（RA）の病態において、関節破壊に関与する破骨細胞の分化を促進するT細胞サブセットはどれか。1つ選べ。",options:["A. Th1細胞","B. Th2細胞","C. Th17細胞","D. Treg細胞","E. CD8陽性T細胞"],correct:[2],multi:false},
+{id:50,text:"全身性エリテマトーデス（SLE）において、組織傷害を引き起こす主なアレルギー型はどれか。1つ選べ。",options:["A. I型","B. II型とIII型","C. IV型のみ","D. I型とIV型","E. V型"],correct:[1],multi:false},
+{id:51,text:"全身性硬化症（強皮症）で検出される特異的な自己抗体はどれか。1つ選べ。",options:["A. 抗DNA抗体","B. 抗Sm抗体","C. 抗Scl-70（トポイソメラーゼI）抗体","D. 抗ミトコンドリア抗体","E. 抗アセチルコリン受容体抗体"],correct:[2],multi:false},
+{id:52,text:"シェーグレン症候群で高頻度に陽性となる自己抗体はどれか。2つ選べ。",options:["A. 抗SS-A/Ro抗体","B. 抗SS-B/La抗体","C. 抗Jo-1抗体","D. 抗基底膜抗体","E. 抗セントロメア抗体"],correct:[0,1],multi:true},
+{id:53,text:"ウェグナー肉芽腫症（多発血管炎性肉芽腫症）で高頻度に検出される自己抗体はどれか。1つ選べ。",options:["A. 抗核抗体","B. c-ANCA","C. p-ANCA","D. リウマトイド因子","E. 抗リン脂質抗体"],correct:[1],multi:false},
+{id:54,text:"抗体医薬において、可変部がマウス由来、定常部がヒト由来であるものを何と呼ぶか。1つ選べ。",options:["A. マウス抗体","B. キメラ抗体","C. ヒト化抗体","D. 完全ヒト型抗体","E. ハイブリドーマ"],correct:[1],multi:false},
+{id:55,text:"関節リウマチなどの治療に用いられる「インフリキシマブ」は、何の働きを阻害する抗体医薬か。1つ選べ。",options:["A. CD20","B. TNF-α","C. IL-6受容体","D. HER2","E. VEGF"],correct:[1],multi:false},
+{id:56,text:"T細胞の活性化に必要な「副刺激（共刺激）」シグナルを伝達する分子ペアはどれか。1つ選べ。",options:["A. TCR - MHC","B. CD28 - CD80/86","C. CD4 - MHC class II","D. LFA-1 - ICAM-1","E. CTLA-4 - CD80/86"],correct:[1],multi:false},
+{id:57,text:"T細胞の活性化を抑制する受容体（免疫チェックポイント分子）はどれか。2つ選べ。",options:["A. CD28","B. CTLA-4","C. PD-1","D. ICOS","E. CD40L"],correct:[1,2],multi:true},
+{id:58,text:"Bリンパ球が抗原刺激を受けて形質細胞へ分化し、高親和性抗体を産生するために形成されるリンパ節内の構造はどれか。1つ選べ。",options:["A. 傍濾胞領域","B. 胚中心","C. 髄索","D. 辺縁洞","E. 高内皮細静脈"],correct:[1],multi:false},
+{id:59,text:"自然炎症（natural inflammation）において、炎症を引き起こす内因性リガンドを認識する受容体はどれか。1つ選べ。",options:["A. 補体受容体","B. パターン認識受容体（PRRs）","C. Fc受容体","D. ケモカイン受容体","E. インテグリン"],correct:[1],multi:false},
+{id:60,text:"がん微小環境において、腫瘍関連マクロファージ（TAM）が産生し、がんの増殖や血管新生を促進する因子はどれか。1つ選べ。",options:["A. IL-12","B. IFN-γ","C. TNF-α","D. IL-10","E. IL-2"],correct:[3],multi:false},
+{id:61,text:"赤血球に発現し、補体による溶血を防ぐ同種制限因子（CD59）が欠損することで生じる疾患はどれか。1つ選べ。",options:["A. 自己免疫性溶血性貧血","B. 発作性夜間ヘモグロビン尿症","C. 遺伝性球状赤血球症","D. 再生不良性貧血","E. 鉄欠乏性貧血"],correct:[1],multi:false},
+{id:62,text:"IgG抗体が結合した標的細胞を、Fc受容体を持つNK細胞などが破壊する現象を何と呼ぶか。1つ選べ。",options:["A. オプソニン化","B. 中和作用","C. 抗体依存性細胞介在性細胞傷害（ADCC）","D. 補体依存性細胞傷害（CDC）","E. アポトーシス"],correct:[2],multi:false},
+{id:63,text:"HIV感染において、ウイルスが宿主ゲノムに組み込まれる際に働く酵素はどれか。1つ選べ。",options:["A. 逆転写酵素","B. インテグラーゼ","C. プロテアーゼ","D. DNAポリメラーゼ","E. RNAポリメラーゼ"],correct:[1],multi:false},
+{id:64,text:"結核菌などの細胞内寄生菌に対する防御において、マクロファージを活性化し肉芽腫形成を促す中心的なT細胞サブセットはどれか。1つ選べ。",options:["A. Th1細胞","B. Th2細胞","C. Th17細胞","D. Treg細胞","E. Tfh細胞"],correct:[0],multi:false},
+{id:65,text:"CD8陽性T細胞（CTL）が標的細胞を傷害する際に放出する、細胞膜に孔を開ける物質はどれか。1つ選べ。",options:["A. グランザイム","B. パーフォリン","C. Fasリガンド","D. TNF-α","E. IFN-γ"],correct:[1],multi:false},
+{id:66,text:"T細胞受容体（TCR）の多様性形成において、V, D, J遺伝子断片の結合部にランダムにヌクレオチドを挿入する酵素はどれか。1つ選べ。",options:["A. RAG1","B. RAG2","C. TdT","D. AID","E. DNAリガーゼ"],correct:[2],multi:false},
+{id:67,text:"B細胞受容体（BCR）のシグナル伝達を担う、Igα/Igβの細胞質内領域にある構造はどれか。1つ選べ。",options:["A. ITIM","B. ITAM","C. Death Domain","D. SH2ドメイン","E. キナーゼドメイン"],correct:[1],multi:false},
+{id:68,text:"T細胞受容体（TCR）と複合体を形成し、シグナル伝達を行う分子はどれか。1つ選べ。",options:["A. CD2","B. CD3","C. CD4","D. CD8","E. CD28"],correct:[1],multi:false},
+{id:69,text:"ヒトのMHC（主要組織適合遺伝子複合体）は別名何と呼ばれるか。1つ選べ。",options:["A. H-2","B. HLA","C. Rh","D. ABO","E. CD"],correct:[1],multi:false},
+{id:70,text:"MHC class I分子の構造として正しいものを1つ選べ。",options:["A. α鎖とβ鎖のヘテロ二量体である","B. α鎖とβ2ミクログロブリンからなる","C. ペプチド結合溝はα1とβ1ドメインで形成される","D. 主に外来抗原由来の長いペプチドを結合する","E. 赤血球に強く発現している"],correct:[1],multi:false},
+{id:71,text:"特定のHLA型を持つことが特定の疾患のリスクとなる「免疫応答遺伝子現象」の説明として最も適切なものを1つ選べ。",options:["A. HLAが病原体受容体となるため","B. HLA分子による抗原ペプチドの提示能に差があるため","C. HLA遺伝子がウイルス遺伝子と相同性を持つため","D. HLAが自己抗体と反応するため","E. HLAが補体を活性化するため"],correct:[1],multi:false},
+{id:72,text:"強直性脊椎炎と非常に強い相関を示すHLAアレルはどれか。1つ選べ。",options:["A. HLA-A2","B. HLA-B27","C. HLA-DR4","D. HLA-DQ8","E. HLA-DP2"],correct:[1],multi:false},
+{id:73,text:"グッドパスチャー症候群におけるII型アレルギー反応の標的抗原はどれか。1つ選べ。",options:["A. デスモグレイン","B. IV型コラーゲン（基底膜）","C. TSH受容体","D. アセチルコリン受容体","E. 血小板膜糖タンパク"],correct:[1],multi:false},
+{id:74,text:"接触皮膚炎（接触性皮膚炎）の発症機序として正しいものを1つ選べ。",options:["A. I型アレルギー","B. II型アレルギー","C. III型アレルギー","D. IV型アレルギー","E. V型アレルギー"],correct:[3],multi:false},
+{id:75,text:"脱感作療法（減感作療法）のメカニズムとして、誘導されることが期待される抗体はどれか。1つ選べ。",options:["A. IgE","B. IgM","C. IgG4（遮断抗体）","D. IgD","E. 補体結合性IgG"],correct:[2],multi:false},
+{id:76,text:"がん細胞が免疫監視から逃れるために発現し、T細胞のPD-1に結合して抑制シグナルを送る分子はどれか。1つ選べ。",options:["A. CD80","B. CD86","C. PD-L1","D. CTLA-4","E. FasL"],correct:[2],multi:false},
+{id:77,text:"免疫系が自己の成分に対して反応しない状態を何と呼ぶか。1つ選べ。",options:["A. 免疫不全","B. 免疫寛容（トレランス）","C. 免疫記憶","D. 免疫監視","E. 免疫排除"],correct:[1],multi:false},
+{id:78,text:"巨細胞性動脈炎（側頭動脈炎）の特徴的な病理所見はどれか。1つ選べ。",options:["A. フィブリノイド壊死","B. 壊死性肉芽腫","C. 内弾性板近傍の肉芽腫と巨細胞","D. 好酸球浸潤","E. 免疫複合体の沈着"],correct:[2],multi:false},
+{id:79,text:"多発性筋炎（PM）の組織学的特徴として正しいものを1つ選べ。",options:["A. 筋細胞の変性とリンパ球浸潤","B. 血管炎による梗塞","C. 著しい好中球浸潤","D. 肉芽腫形成","E. アミロイド沈着"],correct:[0],multi:false},
+{id:80,text:"X連鎖高IgM症候群の原因となる遺伝子変異はどれか。1つ選べ。",options:["A. CD40","B. CD154 (CD40リガンド)","C. AID","D. UNG","E. IKK"],correct:[1],multi:false}
+];
+
+// ============================================================
+// EXPLANATIONS (全80問)
+// ============================================================
+const EXPLANATIONS = {
+1:`<div class="exp-answer">解答：B. 特定の病原体に対する反応は、二度目の感染時に増強される</div><div class="exp-section">理屈で覚える「獲得免疫の3大特徴」</div><div class="exp-body">獲得免疫（適応免疫）の特徴：①<strong>抗原特異性</strong>：特定の抗原だけを認識。②<strong>免疫学的記憶</strong>：初回感染でメモリー細胞が形成→二次応答は速く・強い（ワクチンの原理）。③<strong>自己非自己識別</strong>：自己抗原には反応しない（免疫寛容）。</div><div class="exp-why"><strong>誤りの選択肢：</strong>初回感染で最大防御（A）は自然免疫の特徴。好中球・マクロファージ（C）は自然免疫の主役。記憶形成なし（D）・低抗原特異性（E）は自然免疫の特徴です。</div>`,
+2:`<div class="exp-answer">解答：A. 補体　D. ナチュラルキラー（NK）細胞</div><div class="exp-section">理屈で覚える「自然免疫 vs 獲得免疫」</div><div class="exp-body"><strong>自然免疫</strong>：補体・好中球・マクロファージ・NK細胞・樹状細胞・肥満細胞。<strong>獲得免疫</strong>：Tリンパ球（B）・Bリンパ球（C）・形質細胞（E）。NK細胞は「生まれつき」（natural）殺傷能を持つため自然免疫、リンパ球ですが獲得免疫系ではありません。</div><div class="exp-why"><strong>覚え方：</strong>「NK細胞はリンパ球だが自然免疫の番人」。抗原受容体の遺伝子再構成を行わない点が獲得免疫系のリンパ球と異なります。</div>`,
+3:`<div class="exp-answer">解答：C. CD14</div><div class="exp-section">理屈で覚える「LPS認識の分子メカニズム」</div><div class="exp-body">LPS認識は共同作業：①LPSがLBP（リポ多糖結合タンパク）に捕捉→②<strong>CD14</strong>（GPI固定タンパク、マクロファージ・単球に高発現）に提示→③<strong>TLR4/MD-2複合体</strong>に渡る→④NF-κB活性化→炎症性サイトカイン産生。CD14単独でシグナルは送れず「LPS受け渡し役」です。</div><div class="exp-why"><strong>他の選択肢：</strong>SR-A（A）・MARCO（B）はスカベンジャー受容体でアセチルLDLや細菌全般を認識。Fc受容体（D）はIgGのFc部分を認識。補体受容体（E）はC3b・C4bを認識します。</div>`,
+4:`<div class="exp-answer">解答：C. MHC class I分子</div><div class="exp-section">理屈で覚える「NK細胞の『欠如を認識する』原理」</div><div class="exp-body">NK細胞は<strong>「正常細胞にはMHC-Iがある→抑制シグナル→攻撃しない」</strong>という「欠如認識」で働きます。腫瘍細胞・ウイルス感染細胞ではMHC-Iが低下→抑制シグナルが弱まる→活性化シグナルが優位→殺傷。NK細胞の抑制受容体（KIR, NKG2A/CD94）がMHC-Iに結合して抑制します。</div><div class="exp-why"><strong>他の選択肢はNKを活性化：</strong>NKG2D（A）は活性化受容体。MICA/B（B）はストレスタンパク→NKG2Dのリガンド→NK活性化。Fasリガンド（D）はNKが標的細胞を殺す手段。IL-12（E）はNKを活性化するサイトカインです。</div>`,
+5:`<div class="exp-answer">解答：A. 骨髄　C. 胸腺</div><div class="exp-section">理屈で覚える「一次リンパ組織 = リンパ球の学校」</div><div class="exp-body"><strong>一次（中枢）リンパ組織</strong>：リンパ球が産生・成熟する場所。<strong>骨髄</strong>（B細胞の産生・成熟）・<strong>胸腺</strong>（T細胞の成熟・選択）。<strong>二次（末梢）リンパ組織</strong>：成熟リンパ球が抗原に出会う場所。脾臓（B）・リンパ節（D）・扁桃（E）・パイエル板・粘膜関連リンパ組織（MALT）。</div><div class="exp-why"><strong>覚え方：</strong>「骨と胸で育つ（骨髄と胸腺）→外に出て働く（脾臓・リンパ節）」。</div>`,
+6:`<div class="exp-answer">解答：B. 抗体が結合した病原体を食細胞が貪食しやすくなること</div><div class="exp-section">理屈で覚える「抗体の5つの機能」</div><div class="exp-body">抗体の機能：①<strong>中和作用</strong>（E）：ウイルスや毒素に結合→感染・毒性阻害。②<strong>オプソニン化</strong>：病原体をコーティング→Fcγ受容体を介して貪食促進。③<strong>補体活性化→MAC形成</strong>（C）。④<strong>ADCC</strong>：Fc受容体を持つNK細胞等が標的破壊。⑤<strong>I型アレルギー誘導</strong>（D）：IgEが肥満細胞に結合。A（中和作用のうちウイルス吸着阻害）は中和作用の一部です。</div><div class="exp-why"><strong>オプソニン化の定義：</strong>「食べやすくする（opsonin＝ギリシャ語でご馳走）」=食細胞の貪食を促進することです。</div>`,
+7:`<div class="exp-answer">解答：A. 軽鎖2本と重鎖2本からなる</div><div class="exp-section">理屈で覚える「IgGの基本構造」</div><div class="exp-body">IgGの構造：<strong>重鎖（γ鎖）2本＋軽鎖（κまたはλ鎖）2本</strong>のY字型四量体。ジスルフィド結合で繋がれています。<strong>Fab部分</strong>（Fragment antigen-binding）：抗原結合部位（可変領域VH+VL）。<strong>Fc部分</strong>（Fragment crystallizable）：補体結合・Fc受容体への結合→エフェクター機能。</div><div class="exp-why"><strong>各Igの特殊構造：</strong>五量体（B）→IgM。重鎖α鎖（C）→IgA。抗原結合はFab（D は誤り）。J鎖（E）→IgM（五量体を繋ぐ）・分泌型IgA（二量体を繋ぐ）。</div>`,
+8:`<div class="exp-answer">解答：C. IgM</div><div class="exp-section">理屈で覚える「IgMの五量体構造と機能」</div><div class="exp-body"><strong>IgM</strong>は5つの単量体が<strong>J鎖</strong>でつながれた五量体（分子量約900kDa）を形成します。10個の抗原結合部位を持つため<strong>凝集能・補体活性化能が最強</strong>です。初次免疫応答で<strong>最初に産生</strong>されます（感染初期マーカー）。分子が大きいため血管外には移行しにくいです。</div><div class="exp-why"><strong>各Igの形態：</strong>IgG（A）・IgD（D）・IgE（E）は単量体。IgA（B）は血中では単量体、分泌型では二量体。IgMのみが血中で五量体を形成します。</div>`,
+9:`<div class="exp-answer">解答：C. 分泌因子（secretory component）が結合している</div><div class="exp-section">理屈で覚える「分泌型IgA = 粘膜の守護者」</div><div class="exp-body">分泌型IgA（SIgA）は<strong>二量体のIgA＋J鎖＋分泌成分（secretory component）</strong>で構成されます。分泌成分は上皮細胞の<strong>ポリIg受容体（PIgR）</strong>の一部で、腸管・気道・乳腺などの粘膜に輸送されます。分泌成分はSIgAをプロテアーゼから保護する役割を持ちます。</div><div class="exp-why"><strong>誤りの選択肢：</strong>分泌型IgAは粘膜（唾液・涙・腸液・母乳）に最多（A は誤り）。二量体として分泌（B は誤り）。胎盤移行（D）はIgGのFcRnを介した機能。補体活性化はIgMが最強（E は誤り）です。</div>`,
+10:`<div class="exp-answer">解答：C. 古典経路</div><div class="exp-section">理屈で覚える「補体活性化の3経路」</div><div class="exp-body">補体活性化経路：<strong>古典経路</strong>：<strong>抗原抗体複合体</strong>（IgM・IgG）がC1qに結合→C1→C4→C2→C3転換酵素。<strong>レクチン経路</strong>：MBL（マンノース結合レクチン）が微生物表面の糖鎖に結合→MASP活性化。<strong>代替経路</strong>（第二経路）：C3が自発的に加水分解→微生物表面のProperdingが安定化→増幅。最終共通経路：C5→C5b-9（MAC形成）。</div><div class="exp-why"><strong>覚え方：</strong>「抗体が関与するのが古典経路（一番発見が古く、古典的な経路）」。</div>`,
+11:`<div class="exp-answer">解答：B. C3a　D. C5a</div><div class="exp-section">理屈で覚える「アナフィラトキシン = 肥満細胞を爆発させる」</div><div class="exp-body"><strong>アナフィラトキシン</strong>：C3a・C4a・C5aで、肥満細胞・好塩基球のFc受容体に類似した受容体に結合→<strong>脱顆粒→ヒスタミン放出</strong>→血管拡張・透過性亢進・平滑筋収縮。<strong>C5a</strong>はさらに好中球の強力な<strong>走化性因子</strong>でもあります。C3aとC5aの2つが試験で特に重要です。</div><div class="exp-why"><strong>他の補体の役割：</strong>C1q（A）は古典経路の開始（抗体に結合）。C3b（C）はオプソニン（貪食促進）。C5b-9（E）はMAC（溶解作用）です。</div>`,
+12:`<div class="exp-answer">解答：B. 細胞膜への孔の形成による溶解</div><div class="exp-section">理屈で覚える「MAC = 細胞膜に空いた穴」</div><div class="exp-body"><strong>MAC（Membrane Attack Complex：膜侵襲複合体）</strong>はC5b・C6・C7・C8・C9（多分子）が会合し、細胞膜に<strong>円筒状の孔（直径10nm程度）</strong>を形成します→イオン・水が流入→細胞が浸透圧性に崩壊（溶解）。グラム陰性菌（外膜が薄い）に特に有効。CD59（プロテクチン）はMACの形成を阻害して自己細胞を保護します（PNHで欠損）。</div><div class="exp-why"><strong>MACは直接的な溶解が機序：</strong>アポトーシス（A）はカスパーゼ。オプソニン化（C）はC3b。サイトカイン産生（D）はTLRシグナル。ウイルス複製阻害（E）はインターフェロンの機能です。</div>`,
+13:`<div class="exp-answer">解答：D. TdT</div><div class="exp-section">理屈で覚える「免疫グロブリン多様性の生成メカニズム」</div><div class="exp-body">免疫グロブリン多様性の源：①<strong>V(D)J組み換え</strong>（RAG1/RAG2が切断・結合）。②<strong>N領域の挿入</strong>：<strong>TdT（末端デオキシヌクレオチジルトランスフェラーゼ）</strong>がV-D-D-Jの接合部に<strong>鋳型なしでヌクレオチドを挿入</strong>→ジャンクション多様性。③<strong>組み合わせの多様性</strong>：V・D・Jの多数の遺伝子断片の組み合わせ。④<strong>体細胞高頻度突然変異</strong>（胚中心でAIDが担う）。</div><div class="exp-why"><strong>各酵素の役割：</strong>RAG1・RAG2（A・B）はDNAの切断（V(D)J組み換えの開始）。AID（C）はクラススイッチ・体細胞高頻度突然変異。TdT（D）はN領域挿入。DNAリガーゼ（E）はDNA断片の結合です。</div>`,
+14:`<div class="exp-answer">解答：B. Igα/Igβ</div><div class="exp-section">理屈で覚える「BCR複合体の構造」</div><div class="exp-body">BCR複合体は<strong>膜型免疫グロブリン（mIg）＋Igα（CD79a）/Igβ（CD79b）</strong>で構成されます。mIgは抗原を認識しますが細胞質内ドメインが短く単独ではシグナルを送れません。<strong>Igα/IgβのITAM（免疫受容体チロシン活性化モチーフ）</strong>がリン酸化され→Syk→PLCγ→Ca²⁺増加・PKC活性化→NF-κB→B細胞活性化。</div><div class="exp-why"><strong>他の選択肢はT細胞のシグナル分子：</strong>CD3（A）・ζ鎖（C）はTCR複合体のシグナル伝達分子。CD28（D）はT細胞の共刺激受容体。CTLA-4（E）はT細胞の抑制受容体です。</div>`,
+15:`<div class="exp-answer">解答：C. AID</div><div class="exp-section">理屈で覚える「AIDの2大機能」</div><div class="exp-body"><strong>AID（Activation-Induced cytidine Deaminase：活性化誘導シチジンデアミナーゼ）</strong>は胚中心で活性化B細胞に誘導され、DNA上のシトシン（C）をウラシル（U）に脱アミノ化します：①<strong>クラススイッチ組み換え</strong>：スイッチ領域（S領域）のDNA二本鎖切断→重鎖定常領域の交換（IgM→IgG/IgA/IgEなど）。②<strong>体細胞高頻度突然変異</strong>：可変領域に点突然変異→抗体の親和性成熟。</div><div class="exp-why"><strong>他の選択肢：</strong>RAG1（A）はV(D)J組み換えに関与（胚中心では不活性）。TdT（B）はN領域挿入（前B細胞段階）。カスパーゼ（D）はアポトーシス実行酵素。テロメラーゼ（E）は染色体末端の維持です。</div>`,
+16:`<div class="exp-answer">解答：C. 濾胞</div><div class="exp-section">理屈で覚える「リンパ節の地図」</div><div class="exp-body">リンパ節の構造と主な細胞：<strong>皮質の濾胞（初期濾胞・胚中心）</strong>：<strong>Bリンパ球</strong>の主な局在（CXCL13がB細胞を誘引）。<strong>傍皮質（傍濾胞領域）</strong>：<strong>Tリンパ球</strong>と<strong>樹状細胞</strong>（CCL19/CCL21がT細胞を誘引）。<strong>髄質（髄索）</strong>：形質細胞・マクロファージ。<strong>洞（辺縁洞・皮質洞）</strong>：抗原提示細胞・リンパ球の通路。</div><div class="exp-why"><strong>CXCL13の重要性：</strong>CXCL13→CXCR5（B細胞上）→B細胞を濾胞へ誘引。CCL19/CCL21→CCR7（T細胞・DC上）→傍濾胞領域へ誘引。</div>`,
+17:`<div class="exp-answer">解答：B. CCL19</div><div class="exp-section">理屈で覚える「ケモカインとリンパ球のホーミング」</div><div class="exp-body">リンパ節内でのケモカインと細胞の対応：<strong>CCL19（CCL21も同じ受容体）→CCR7</strong>：T細胞と成熟樹状細胞を<strong>傍濾胞領域</strong>へ誘引。<strong>CXCL13→CXCR5</strong>：B細胞と胚中心T細胞（Tfh）を<strong>濾胞</strong>へ誘引。Tfh細胞はCXCR5を発現してB細胞を助けに濾胞に移動します。</div><div class="exp-why"><strong>他の選択肢：</strong>CXCL13（A）はB細胞・Tfhを濾胞へ誘引。CCL28（C）は粘膜IgA産生形質細胞のホーミング。CXCL8（D）は好中球の走化性。CCL11（E）はEotaxin、好酸球を誘引します。</div>`,
+18:`<div class="exp-answer">解答：D. 中心動脈周囲リンパ鞘</div><div class="exp-section">理屈で覚える「脾臓の白脾髄の構造」</div><div class="exp-body">脾臓の構造：<strong>白脾髄</strong>（免疫機能）：<strong>中心動脈周囲リンパ鞘（PALS）</strong>→<strong>Tリンパ球</strong>が集積（CCL19/CCL21→CCR7）。PALSを外側から包む<strong>濾胞</strong>→Bリンパ球。<strong>赤脾髄</strong>（血液濾過・老廃赤血球処理）：脾索（マクロファージ）・脾洞（血液）。</div><div class="exp-why"><strong>覚え方：</strong>「中心動脈の周りはT細胞の縄張り」。赤脾髄（A）は赤血球処理。脾柱（B）は支持組織。脾洞（C）は血液が通る構造。濾胞（E）はB細胞の場所です。</div>`,
+19:`<div class="exp-answer">解答：B. 正の選択</div><div class="exp-section">理屈で覚える「胸腺選択の2ステップ」</div><div class="exp-body">T細胞の胸腺選択：<strong>正の選択（cortex：胸腺皮質）</strong>：胸腺上皮細胞のMHC+自己ペプチドに<strong>適度に</strong>結合できたCD4⁺CD8⁺細胞のみ生存→MHC拘束性の確立。認識できない細胞は「無視による死（death by neglect）」。<strong>負の選択（medulla：胸腺髄質）</strong>：<strong>強すぎる</strong>反応→アポトーシス（クローン除去）→中枢性自己免疫寛容の確立（Aire依存性）。</div><div class="exp-why"><strong>記憶の鍵：</strong>「正の選択=生き残れ（適度に結合）」「負の選択=死ね（強すぎる）」。</div>`,
+20:`<div class="exp-answer">解答：B. 自己MHC分子と自己ペプチドに強く反応する細胞</div><div class="exp-section">理屈で覚える「負の選択 = 自己反応性T細胞の除去」</div><div class="exp-body"><strong>負の選択</strong>は胸腺髄質で行われ、自己ペプチド＋MHCに<strong>強く反応する</strong>T細胞を<strong>アポトーシス（クローン除去）</strong>で除去します。これにより<strong>中枢性免疫寛容</strong>が成立します。<strong>Aire（自己免疫調節因子）</strong>遺伝子により、末梢組織の自己抗原（インスリンなど）も胸腺で発現→自己反応性T細胞の除去が促されます。</div><div class="exp-why"><strong>誤りの選択肢：</strong>MHC全く認識できない（A）→正の選択での「無視による死」。外来抗原反応（C）→末梢で機能するT細胞が持つべき性質。CD4⁺CD8⁺（D）→未熟なT細胞すべて。Treg（E）→負の選択を逃れた一部の自己反応性T細胞が分化。</div>`,
+21:`<div class="exp-answer">解答：D. FoxP3</div><div class="exp-section">理屈で覚える「各T細胞サブセットの転写因子」</div><div class="exp-body">T細胞サブセットとマスター転写因子：<strong>Th1→T-bet</strong>（IFN-γ産生、細胞内寄生菌・ウイルス）。<strong>Th2→GATA-3</strong>（IL-4/5/13産生、寄生虫・アレルギー）。<strong>Th17→RORγt</strong>（IL-17産生、細菌・真菌・自己免疫）。<strong>Treg→FoxP3</strong>（IL-10・TGF-β産生、免疫抑制）。<strong>Tfh→Bcl-6</strong>（胚中心B細胞ヘルパー）。</div><div class="exp-why"><strong>覚え方：</strong>「FoxP3 = Treg（フォックスP3はTreg限定の転写因子）」。FoxP3変異→IPEX症候群（自己免疫疾患）。</div>`,
+22:`<div class="exp-answer">解答：B. FoxP3</div><div class="exp-section">理屈で覚える「IPEX症候群 = Treg欠損による多臓器自己免疫」</div><div class="exp-body"><strong>IPEX（Immunodysregulation, Polyendocrinopathy, Enteropathy, X-linked）症候群</strong>は<strong>FoxP3変異→Treg機能不全</strong>→自己反応性T細胞が制御されない→<strong>多発性内分泌障害（1型糖尿病・甲状腺炎）・腸症・湿疹</strong>などの全身性自己免疫疾患を発症。X連鎖劣性遺伝（男性に発症）。生後早期に発症し重篤です。</div><div class="exp-why"><strong>他の選択肢：</strong>Aire（A）変異→APS-1（多発性内分泌障害1型）。CD40L（C）変異→高IgM症候群。Btk（D）変異→XLA（無γグロブリン血症）。RAG（E）変異→SCID（重症複合免疫不全）。</div>`,
+23:`<div class="exp-answer">解答：B. 細胞質内で合成されたタンパク質</div><div class="exp-section">理屈で覚える「MHC-I vs MHC-IIの抗原提示経路」</div><div class="exp-body"><strong>MHC class I経路（内因性抗原）</strong>：<strong>細胞質内タンパク質</strong>（ウイルスタンパク・腫瘍抗原・自己タンパク）→<strong>プロテアソーム</strong>で分解→<strong>TAP</strong>で小胞体へ輸送→8〜11アミノ酸のペプチドとしてMHC-Iに結合→細胞表面で<strong>CD8⁺T細胞</strong>に提示→細胞傷害。<strong>すべての有核細胞（＋血小板）</strong>に発現。</div><div class="exp-why"><strong>誤りの選択肢：</strong>エンドサイトーシスで取り込んだタンパク（A・C）→MHC-II経路。補体（D）・糖鎖（E）はMHCペプチドの由来ではありません。</div>`,
+24:`<div class="exp-answer">解答：C. エンドサイトーシスで取り込まれた細胞外タンパク質</div><div class="exp-section">理屈で覚える「MHC-II経路 = 外から取り込んで提示」</div><div class="exp-body"><strong>MHC class II経路（外因性抗原）</strong>：抗原提示細胞（DC・マクロファージ・B細胞）が<strong>エンドサイトーシス</strong>で細胞外タンパクを取り込む→<strong>エンドソーム・リソソーム</strong>で分解→<strong>13〜25アミノ酸</strong>のペプチドとしてMHC-IIに結合→細胞表面で<strong>CD4⁺T細胞</strong>に提示→ヘルパーT細胞活性化。</div><div class="exp-why"><strong>誤りの選択肢：</strong>細胞質タンパク（A）・プロテアソーム（B）はMHC-I経路。核内タンパク（D）・ミトコンドリアタンパク（E）は通常のMHC-II提示経路の主役ではありません（例外的にオートファジーで処理されることも）。</div>`,
+25:`<div class="exp-answer">解答：A. TAP</div><div class="exp-section">理屈で覚える「TAPがなければMHC-Iは空のまま」</div><div class="exp-body"><strong>TAP（Transporter Associated with Antigen Processing）</strong>はABCトランスポーターで、<strong>プロテアソームで分解されたペプチドをERへ輸送</strong>します。ER内でペプチドはMHC-Iのペプチド結合溝に結合→細胞表面へ輸送→CD8⁺T細胞に提示。TAP欠損→MHC-Iが空→細胞表面発現が低下→NK細胞に攻撃されやすくなります。</div><div class="exp-why"><strong>他の分子の役割：</strong>CLIP（B）はMHC-IIのペプチド結合部位を一時的に塞ぐ自己ペプチド。DM（C）はCLIPをはずしてMHC-IIへのペプチド結合を助ける分子。CD1（D）は脂質抗原提示分子。FcRn（E）はIgGを胎盤・腸管から輸送する受容体です。</div>`,
+26:`<div class="exp-answer">解答：C. クロスプレゼンテーション</div><div class="exp-section">理屈で覚える「クロスプレゼンテーション = MHC-Iの例外的な使い方」</div><div class="exp-body">通常、細胞外から取り込んだ抗原はMHC-IIに提示されますが、<strong>クロスプレゼンテーション</strong>ではDCが細胞外抗原をエンドソームからサイトゾルに「横断（cross）」させ、プロテアソームで処理→<strong>TAPを介してMHC-Iに提示→CD8⁺CTLを活性化</strong>。腫瘍免疫・ウイルスワクチン効果に重要です。</div><div class="exp-why"><strong>他の選択肢：</strong>オートファジー（A）は細胞自身の成分を分解するプロセス。クラススイッチ（B）はAIDによるIgのクラス変換。共刺激（D）はCD28-CD80/86シグナル。アナジー（E）は抗原認識があっても共刺激がない場合の不応答状態です。</div>`,
+27:`<div class="exp-answer">解答：D. IL-12</div><div class="exp-section">理屈で覚える「IL-12 = Th1分化の親方」</div><div class="exp-body">Th1分化シグナル：<strong>IL-12（主にマクロファージ・DCが産生）</strong>＋IFN-γ→STAT4/T-bet活性化→<strong>Th1分化</strong>→IFN-γ産生→マクロファージ活性化→細胞内寄生菌除去。臨床との関連：BCGワクチンや結核菌感染でIL-12産生→Th1優位な免疫→肉芽腫形成。IL-12受容体や統計欠損→<strong>ミコバクテリア易感染症</strong>。</div><div class="exp-why"><strong>各サイトカインのT細胞分化：</strong>IL-4（A）→Th2。IL-5（B）→好酸球活性化（Th2が産生）。IL-10（C）→抗炎症（TregとTh2が産生）。TGF-β（E）→Treg（IL-2と共に）またはTh17（IL-6と共に）。</div>`,
+28:`<div class="exp-answer">解答：B. IL-4</div><div class="exp-section">理屈で覚える「IL-4 = Th2の鍵、Th1の天敵」</div><div class="exp-body"><strong>IL-4</strong>はTh2細胞自身が産生し、<strong>ナイーブT細胞のTh2分化を自己増幅</strong>（オートクリン）するとともに、<strong>T-bet発現を抑制してTh1分化を阻害</strong>します（クロスレギュレーション）。IL-4はまたB細胞のIgEクラススイッチも誘導します（→I型アレルギーの基盤）。IL-4誘発の転写因子は<strong>GATA-3・STAT6</strong>です。</div><div class="exp-why"><strong>他のT細胞分化サイトカイン：</strong>IL-2（A）はT細胞増殖因子（分化とは別）。IL-12（C）はTh1分化。IFN-γ（D）はT-betを活性化しTh1分化を促進、Th2を抑制。TNF-α（E）は炎症促進ですがTh分化の主役ではありません。</div>`,
+29:`<div class="exp-answer">解答：D. IL-17</div><div class="exp-section">理屈で覚える「Th17 = 細菌・真菌対策と自己免疫の両刃」</div><div class="exp-body">Th17細胞の特徴：分化誘導因子：TGF-β＋IL-6（マウス）→<strong>RORγt活性化</strong>→IL-23で維持。産生サイトカイン：<strong>IL-17A/F・IL-22</strong>（→上皮細胞から抗菌ペプチド産生・好中球動員）。機能：細菌・真菌感染防御（慢性皮膚粘膜カンジダ症ではTh17欠損が関与）、過剰だと自己免疫疾患（関節リウマチ・乾癬・IBDなど）に関与。</div><div class="exp-why"><strong>他の選択肢：</strong>IL-2（A）はT細胞増殖。IL-4（B）はTh2・IgEスイッチ。IL-10（C）は抗炎症。IFN-γ（E）はTh1細胞が産生し、マクロファージ活性化・細胞免疫の主役です。</div>`,
+30:`<div class="exp-answer">解答：A. L-セレクチンとCCR7</div><div class="exp-section">理屈で覚える「ナイーブT細胞のリンパ節ホーミング」</div><div class="exp-body">ナイーブT細胞のリンパ節ホーミング：①<strong>L-セレクチン（CD62L）</strong>がリンパ節高内皮細静脈（HEV）の<strong>GlyCAM-1/CD34</strong>に結合→ローリング。②<strong>CCR7</strong>がHEV上の<strong>CCL21</strong>を認識→インテグリン活性化→強固な接着→リンパ節内に入る。エフェクター・メモリーT細胞はL-セレクチン↓・CCR7↓で、代わりに組織特異的ホーミング分子（CLA・α4β7など）を発現します。</div><div class="exp-why"><strong>他の組み合わせの主な機能：</strong>E-セレクチン+CXCR3（B）→炎症皮膚へのTh1細胞ホーミング。VLA-4+CCR9（D）→腸管へのホーミング。LFA-1+CXCR5（E）→胚中心への移動（Tfh細胞）。</div>`,
+31:`<div class="exp-answer">解答：A. P-セレクチン糖タンパク質リガンド-1（PSGL-1）の修飾物</div><div class="exp-section">理屈で覚える「皮膚ホーミングのCLA」</div><div class="exp-body"><strong>CLA（Cutaneous Lymphocyte Antigen：皮膚リンパ球関連抗原）</strong>は<strong>PSGL-1（P-セレクチン糖タンパク質リガンド-1）に特殊な糖鎖修飾（シアリルルイスXとフコシル化）</strong>が加わったものです。皮膚炎症部位の内皮のE-セレクチン・P-セレクチンに結合→エフェクターT細胞が皮膚に遊走。アトピー性皮膚炎・接触皮膚炎でCLA⁺T細胞の浸潤が見られます。</div><div class="exp-why"><strong>CLA vs α4β7：</strong>CLA→皮膚。α4β7（MAdCAM-1のリガンド）→腸管（IBDで重要、ベドリズマブの標的）。この皮膚・腸管の使い分けが試験頻出です。</div>`,
+32:`<div class="exp-answer">解答：A. FcγRI</div><div class="exp-section">理屈で覚える「Fc受容体の種類と親和性」</div><div class="exp-body"><strong>FcγRI（CD64）</strong>：IgGに対する<strong>高親和性受容体（Kd～10⁻⁹M）</strong>→単量体IgGに結合できる→単球・マクロファージ・DCに発現→オプソニン化貪食・ADCC。<strong>FcγRIIa（CD32a）</strong>：中親和性→免疫複合体に結合→血小板・好中球。<strong>FcγRIIIa（CD16a）</strong>：低親和性→NK細胞のADCC。<strong>FcγRIIb</strong>：抑制性→B細胞の自己制御。</div><div class="exp-why"><strong>他の選択肢：</strong>FcγRIIb（B）は抑制性受容体（B細胞抗体産生を抑制）。FcγRIIIa（C）はNK細胞のADCC。FcεRI（D）はIgEの高親和性受容体（肥満細胞・好塩基球）。FcαR（E）はIgAの受容体（好中球・単球）です。</div>`,
+33:`<div class="exp-answer">解答：C. FcγRIIb</div><div class="exp-section">理屈で覚える「B細胞のネガティブフィードバック」</div><div class="exp-body"><strong>FcγRIIb（CD32b）</strong>はB細胞・マクロファージ・肥満細胞などに発現する<strong>抑制性Fc受容体</strong>（免疫受容体チロシン抑制モチーフ：ITIMを持つ）。免疫複合体（抗体＋抗原）が同時にBCRとFcγRIIbに結合→ITIMのリン酸化→SHP-1・SHIPが活性化→BCRシグナルの抑制→<strong>抗体産生の自己制御（ネガティブフィードバック）</strong>。</div><div class="exp-why"><strong>他の選択肢：</strong>FcγRI（A）・FcγRIIa（B）・FcγRIIIa（D）はITAM含有の活性化型受容体。FcεRI（E）はIgEの高親和性受容体（肥満細胞）で抑制性ではありません。</div>`,
+34:`<div class="exp-answer">解答：D. FcRn</div><div class="exp-section">理屈で覚える「FcRnの2つの重要な役割」</div><div class="exp-body"><strong>FcRn（新生児型Fc受容体）</strong>はMHC class I様構造を持つ特殊なFc受容体で2つの役割：①<strong>胎盤（合胞体栄養細胞）</strong>でのIgG輸送→母体から胎児へIgG移行（受動免疫）。②<strong>成人の腸管・血管内皮・マクロファージ</strong>でのIgGのリサイクル→IgGの半減期延長（IgGは〜21日と他のIgより長い）。FcRnをターゲットにしたIgGの半減期延長技術が抗体医薬開発に利用されています。</div><div class="exp-why"><strong>Poly-Ig受容体（E）</strong>はIgMとIgAの二量体を粘膜側へ輸送し分泌型Igを形成します（FcRnとは異なります）。</div>`,
+35:`<div class="exp-answer">解答：B. Tリンパ球による移植片の認識と攻撃</div><div class="exp-section">理屈で覚える「移植拒絶の3形態」</div><div class="exp-body">移植拒絶の分類：①<strong>超急性拒絶</strong>（分・時間）：<strong>既存の抗ドナー抗体</strong>→補体活性化→血栓形成→移植片壊死（クロスマッチで予防）。②<strong>急性拒絶</strong>（日〜週）：<strong>T細胞が移植片のMHCを認識</strong>→CD8⁺CTLによる直接傷害・CD4⁺ヘルパー→B細胞活性化。免疫抑制薬（シクロスポリン・タクロリムス等）で抑制。③<strong>慢性拒絶</strong>（月〜年）：血管内皮の線維化・動脈硬化様変化。</div><div class="exp-why"><strong>他の選択肢：</strong>A（超急性拒絶）。C（GVHD）。D（慢性拒絶）。E（SLE・血清病などの機序）です。</div>`,
+36:`<div class="exp-answer">解答：B. 骨髄移植後、ドナー由来のT細胞が免疫抑制状態の宿主組織を攻撃する</div><div class="exp-section">理屈で覚える「GVHDの3条件」</div><div class="exp-body"><strong>GVHD（Graft Versus Host Disease：移植片対宿主病）</strong>の発症条件（Billingham基準）：①移植物に免疫担当細胞（Tリンパ球）が含まれる。②宿主が免疫学的に抑制されている（または攻撃できない）。③宿主とドナーに免疫学的な差異がある。<strong>急性GVHD</strong>：皮膚・腸管・肝臓への障害。<strong>慢性GVHD</strong>：強皮症様・シェーグレン様変化。GVL（Graft vs Leukemia）効果は白血病再発予防に利用されます。</div><div class="exp-why"><strong>他の選択肢はGVHDではない：</strong>A・E→通常の移植拒絶（Host vs Graft）。C→慢性拒絶の一型。D→輸血副反応（溶血性輸血反応）です。</div>`,
+37:`<div class="exp-answer">解答：C. ブルトン型チロシンキナーゼ（Btk）</div><div class="exp-section">理屈で覚える「XLA = B細胞が成熟できない」</div><div class="exp-body"><strong>XLA（X-linked Agammaglobulinemia：X連鎖無ガンマグロブリン血症）</strong>：<strong>Btk（Bruton's Tyrosine Kinase）</strong>の変異→プレB細胞からB細胞への分化が停止→<strong>B細胞・形質細胞・抗体がほぼ欠如</strong>。生後6ヶ月頃（母体からのIgGが低下する時期）から化膿性細菌感染症（肺炎球菌・インフルエンザ菌）を繰り返す。治療：定期的なIgG補充療法。</div><div class="exp-why"><strong>他の選択肢と疾患：</strong>ADA（A）欠損→SCID。共通γ鎖（B）欠損→X-linked SCID（T/B/NK細胞欠損）。CD40L（D）欠損→高IgM症候群。NADPHオキシダーゼ（E）欠損→慢性肉芽腫症（CGD）です。</div>`,
+38:`<div class="exp-answer">解答：B. サイトカイン受容体共通γ鎖</div><div class="exp-section">理屈で覚える「X-linked SCIDの機序」</div><div class="exp-body"><strong>X-linked SCID</strong>（最頻度のSCID）：<strong>共通γ鎖（γc鎖、IL-2Rγ）</strong>の変異→IL-2・IL-4・IL-7・IL-9・IL-15・IL-21の受容体が機能しない→<strong>T細胞・NK細胞が産生できない</strong>（B細胞は存在するが抗体産生できない）。「T⁻B⁺NK⁻SCID」。治療は造血幹細胞移植または遺伝子治療（ADA-SCIDでも成功例あり）。</div><div class="exp-why"><strong>SCIDの分類まとめ：</strong>ADA欠損→T⁻B⁻NK⁻（毒性代謝物の蓄積）。γc鎖欠損→T⁻B⁺NK⁻（最頻）。RAG1/2欠損→T⁻B⁻NK⁺（V(D)J組み換え不可）。</div>`,
+39:`<div class="exp-answer">解答：C. 食細胞の活性酸素産生能の欠損</div><div class="exp-section">理屈で覚える「CGD = ROSがなければ殺せない」</div><div class="exp-body"><strong>CGD（慢性肉芽腫症）</strong>：<strong>NADPHオキシダーゼ（gp91phox等）</strong>の変異→好中球・マクロファージが<strong>活性酸素（スーパーオキシド・H₂O₂・HOCl）を産生できない</strong>→貪食はできるが殺菌できない→カタラーゼ産生細菌（黄色ブドウ球菌・アスペルギルス・腸内細菌）に対して易感染症→肉芽腫形成。DHR（ジヒドロローダミン）試験で診断。</div><div class="exp-why"><strong>他の選択肢：</strong>T細胞欠損（A）はDiGeorge症候群。抗体欠如（B）はXLA。補体欠損（D）→腫脹球菌感染・SLE様疾患。NK細胞機能不全（E）はChediak-Higashi症候群などです。</div>`,
+40:`<div class="exp-answer">解答：B. CD4 と CCR5 または CXCR4</div><div class="exp-section">理屈で覚える「HIVのコレセプター = CCR5 vs CXCR4」</div><div class="exp-body">HIVの感染経路：HIV gp120→<strong>CD4</strong>に結合（親和性が高い）→構造変化→<strong>コレセプター</strong>（CCR5またはCXCR4）に結合→gp41によるウイルスエンベロープと細胞膜の融合→ウイルスが侵入。<strong>R5株（CCR5使用）</strong>：マクロファージ向性、感染初期に優位。<strong>X4株（CXCR4使用）</strong>：T細胞向性、後期に増加。CCR5Δ32変異ホモ接合体はHIV感染に高度に抵抗性（「ベルリン患者」）。</div><div class="exp-why"><strong>他の選択肢はすべて誤り：</strong>CD8（A）はキラーT細胞のマーカーで感染受容体ではない。CD3（C）はTCR複合体。CD19（D）はB細胞マーカー。CD56（E）はNK細胞マーカーです。</div>`,
+41:`<div class="exp-answer">解答：A. CD4陽性Tリンパ球の著明な減少</div><div class="exp-section">理屈で覚える「AIDS発症の定義」</div><div class="exp-body">HIVの自然経過：急性期（インフルエンザ様症状）→<strong>無症候期（数年〜10年以上）</strong>→<strong>AIDS発症</strong>：<strong>CD4⁺T細胞が200/μL以下</strong>になると日和見感染症（PCP・CMV・MAC・トキソプラズマ）・AIDS指標腫瘍（カポジ肉腫・リンパ腫）が出現。HIV-RNA量（ウイルス量）が疾患進行を反映し、抗HIV療法（cART）の効果判定に使います。</div><div class="exp-why"><strong>他の選択肢：</strong>CD8⁺T細胞（B）は感染初期に増加するが発症時には相対的に高い（CD4低下の反動）。B細胞消失（C）はない。NK細胞増加（D）は一時的なものでAIDS期では低下。好中球増加（E）はAIDSの特徴ではありません。</div>`,
+42:`<div class="exp-answer">解答：E. IgE</div><div class="exp-section">理屈で覚える「4型アレルギーと関与するIg/細胞」</div><div class="exp-body">アレルギーの4分類（Coombs & Gell）：<strong>I型（即時型）：IgE</strong>→花粉症・蕁麻疹・アナフィラキシー。<strong>II型（細胞傷害型）：IgG/IgM</strong>→自己免疫性溶血性貧血・ITP・グッドパスチャー症候群。<strong>III型（免疫複合体型）：IgG/IgM複合体</strong>→血清病・SLE・急性糸球体腎炎。<strong>IV型（遅延型）：感作T細胞</strong>（Igは関与しない）→接触皮膚炎・ツベルクリン反応。</div><div class="exp-why"><strong>IgEの特徴：</strong>血清中で最も少ないIg（ng/mLレベル）。半減期は血中2〜3日だが肥満細胞上では数週間。IL-4→IgEクラススイッチを誘導（AIDが担う）。</div>`,
+43:`<div class="exp-answer">解答：A. ヒスタミン　C. ロイコトリエン</div><div class="exp-section">理屈で覚える「肥満細胞の武器庫」</div><div class="exp-body">肥満細胞から放出されるメディエーター：<strong>①即時放出（顆粒内蓄積型）</strong>：<strong>ヒスタミン</strong>（血管拡張・透過性亢進・平滑筋収縮）・ヘパリン・プロテアーゼ。<strong>②遅延放出（新規合成型）</strong>：<strong>ロイコトリエン（LTC4・LTD4・LTE4）</strong>（平滑筋収縮・気管支収縮・血管透過性亢進）・プロスタグランジン・PAF。③<strong>サイトカイン</strong>：TNF-α・IL-4・IL-5など（アレルギー炎症の慢性化）。</div><div class="exp-why"><strong>誤りの選択肢：</strong>IFN-γ（B）はTh1・CTL・NK細胞が産生。IL-2（D）はT細胞増殖因子。TGF-β（E）は抗炎症・線維化に関与しますが肥満細胞の主要メディエーターではありません。</div>`,
+44:`<div class="exp-answer">解答：A. 補体の活性化による膜侵襲複合体の形成　C. マクロファージによるオプソニン化貪食</div><div class="exp-section">理屈で覚える「II型アレルギーの2つの傷害機序」</div><div class="exp-body"><strong>II型アレルギー（抗体依存性細胞傷害型）</strong>のメカニズム：IgG/IgMが細胞表面の自己抗原に結合→①<strong>補体の古典経路活性化→MAC形成→溶解</strong>（溶血性貧血）。②<strong>FcγR介在性のマクロファージ・好中球による貪食（オプソニン化）</strong>（ITP：血小板が貪食される）。③<strong>NK細胞によるADCC</strong>。</div><div class="exp-why"><strong>誤りの選択肢：</strong>IgE→肥満細胞脱顆粒（B）はI型。免疫複合体の組織沈着（D）はIII型。感作T細胞（E）はIV型の機序です。</div>`,
+45:`<div class="exp-answer">解答：B. 特発性血小板減少性紫斑病（ITP）</div><div class="exp-section">理屈で覚える「各アレルギー型の代表疾患」</div><div class="exp-body"><strong>II型アレルギー（細胞傷害型）の代表疾患：</strong>自己免疫性溶血性貧血（赤血球）・<strong>ITP（血小板）</strong>・グッドパスチャー症候群（基底膜）・橋本病（甲状腺）・グレーブス病（TSH受容体、刺激型）・重症筋無力症（ACh受容体、阻害型）・胎児赤芽球症（Rh血液型不適合）。</div><div class="exp-why"><strong>他の選択肢の分類：</strong>花粉症（A）→I型。血清病（C）→III型。ツベルクリン反応（D）→IV型。SLE（E）→II型＋III型（混在）です。</div>`,
+46:`<div class="exp-answer">解答：C. 急性糸球体腎炎</div><div class="exp-section">理屈で覚える「III型アレルギーの代表疾患」</div><div class="exp-body"><strong>III型アレルギー（免疫複合体型）の代表疾患：</strong>IgG/IgM＋抗原→免疫複合体が<strong>組織に沈着</strong>（糸球体基底膜・血管壁・皮膚など）→補体活性化・好中球集積→組織傷害。代表疾患：<strong>急性糸球体腎炎</strong>（A群溶連菌感染後）・<strong>血清病</strong>・SLE・関節リウマチ（血管炎）・農夫肺（吸入抗原）。</div><div class="exp-why"><strong>他の選択肢の分類：</strong>気管支喘息（A）→I型（即時型）。橋本病（B）→IV型（細胞性）＋II型。接触皮膚炎（D）→IV型。胎児赤芽球症（E）→II型（抗Rh抗体が胎児赤血球を傷害）です。</div>`,
+47:`<div class="exp-answer">解答：C. 感作Tリンパ球</div><div class="exp-section">理屈で覚える「IV型 = 遅い理由はT細胞が主役だから」</div><div class="exp-body"><strong>IV型アレルギー（遅延型過敏症）</strong>は<strong>抗体が関与せず、感作T細胞（主にCD4⁺Th1・CD8⁺CTL）</strong>が主役です。初回感染→感作T細胞形成→48〜72時間後に反応（遅延）。メカニズム：感作Th1→マクロファージ活性化→肉芽腫形成（ツベルクリン反応）、感作CTL→標的細胞直接破壊（接触性皮膚炎のハプテン認識）。</div><div class="exp-why"><strong>他の選択肢：</strong>肥満細胞（A）・形質細胞（B）はI・II型中心。好中球（D）はIII型の急性期に重要。NK細胞（E）は自然免疫系で特定のアレルギー型には分類されません。</div>`,
+48:`<div class="exp-answer">解答：B. 微生物の抗原が自己抗原と類似した構造を持つために交差反応が起こること</div><div class="exp-section">理屈で覚える「自己免疫疾患の5つの発症機序」</div><div class="exp-body">自己免疫発症のメカニズム：①<strong>分子相同性（molecular mimicry）</strong>：微生物抗原と自己抗原が似ている→交差反応（例：リウマチ熱でA群溶連菌のM蛋白と心筋が交差）。②<strong>Bystander activation</strong>：隣接する自己反応性T細胞が非特異的に活性化。③<strong>Treg機能低下</strong>（C）。④<strong>多クローン性B細胞活性化</strong>（D）：HIV・EBV感染で。⑤<strong>隠蔽自己抗原の露出</strong>（A）：眼外傷後の交感性眼炎など。</div><div class="exp-why"><strong>分子相同性の代表例：</strong>A群溶連菌→リウマチ熱（心筋炎）、カンピロバクター→ギランバレー症候群（末梢神経）。</div>`,
+49:`<div class="exp-answer">解答：C. Th17細胞</div><div class="exp-section">理屈で覚える「RAの関節破壊にTh17が関与する理由」</div><div class="exp-body">関節リウマチでの骨・軟骨破壊：<strong>Th17細胞→IL-17産生</strong>→滑膜線維芽細胞・破骨細胞前駆体を刺激→<strong>RANKL発現増加</strong>→<strong>破骨細胞分化促進</strong>→骨びらん。さらにIL-17は線維芽細胞様滑膜細胞（FLS）を活性化→TNF-α・IL-6・MMP産生→パンヌス形成・軟骨破壊。抗IL-17抗体（ixekizumab等）は乾癬・強直性脊椎炎に承認されています。</div><div class="exp-why"><strong>他のT細胞サブセット：</strong>Th1（A）はIFN-γでマクロファージ活性化（炎症増幅）に関与するがRANKL↑の主役ではない。Treg（D）は逆に炎症抑制。</div>`,
+50:`<div class="exp-answer">解答：B. II型とIII型</div><div class="exp-section">理屈で覚える「SLEは複数の免疫機序が重なる」</div><div class="exp-body">SLEの組織傷害機序：<strong>II型アレルギー</strong>：抗赤血球抗体→自己免疫性溶血性貧血、抗血小板抗体→血小板減少症、抗白血球抗体→白血球減少。<strong>III型アレルギー</strong>：<strong>抗dsDNA抗体・抗Sm抗体などの自己抗体＋核抗原</strong>→免疫複合体形成→<strong>糸球体基底膜への沈着→ループス腎炎（ワイヤーループ病変）</strong>→補体活性化→好中球集積→組織傷害。IV型成分もありますが、主なのはII＋III型です。</div><div class="exp-why"><strong>SLEの特異抗体：</strong>抗dsDNA抗体（腎炎活動性指標）・抗Sm抗体（SLE特異的）・抗リン脂質抗体（血栓症）・抗Ro/La抗体（新生児ループス）。</div>`,
+51:`<div class="exp-answer">解答：C. 抗Scl-70（トポイソメラーゼI）抗体</div><div class="exp-section">理屈で覚える「強皮症の自己抗体による病型分類」</div><div class="exp-body">強皮症（全身性硬化症）の自己抗体：<strong>抗Scl-70（抗トポイソメラーゼI）抗体</strong>→びまん性皮膚硬化型（dcSSc）→間質性肺病変のリスク高。<strong>抗セントロメア抗体</strong>→限局性皮膚硬化型（lcSSc/CREST症候群）→肺高血圧のリスク。<strong>抗RNAポリメラーゼIII抗体</strong>→腎クリーゼのリスク。</div><div class="exp-why"><strong>他の自己抗体と疾患：</strong>抗dsDNA・抗Sm（A・B）→SLE。抗ミトコンドリア（D）→原発性胆汁性胆管炎（PBC）。抗アセチルコリン受容体（E）→重症筋無力症です。</div>`,
+52:`<div class="exp-answer">解答：A. 抗SS-A/Ro抗体　B. 抗SS-B/La抗体</div><div class="exp-section">理屈で覚える「シェーグレン症候群の自己抗体」</div><div class="exp-body"><strong>シェーグレン症候群</strong>は外分泌腺（唾液腺・涙腺）を侵す自己免疫疾患で、<strong>抗SS-A/Ro抗体（60〜80%陽性）</strong>と<strong>抗SS-B/La抗体（30〜60%陽性）</strong>が特徴的です。SS-A/Ro抗体は新生児ループスや先天性心ブロックの原因にもなります。ドライアイ（乾性角結膜炎）・ドライマウス（口腔乾燥）が主症状。</div><div class="exp-why"><strong>他の自己抗体：</strong>抗Jo-1（C）→多発性筋炎・皮膚筋炎（抗合成酵素症候群）。抗基底膜抗体（D）→グッドパスチャー症候群・水疱性類天疱瘡。抗セントロメア（E）→限局性強皮症（CREST）です。</div>`,
+53:`<div class="exp-answer">解答：B. c-ANCA</div><div class="exp-section">理屈で覚える「ANCA関連血管炎の自己抗体」</div><div class="exp-body"><strong>ANCA（抗好中球細胞質抗体）</strong>の種類と疾患：<strong>c-ANCA（核周囲型以外の顆粒状蛍光）→抗PR3抗体</strong>→<strong>多発血管炎性肉芽腫症（旧称ウェグナー肉芽腫症）</strong>（鼻・肺・腎臓の壊死性肉芽腫性血管炎）。<strong>p-ANCA（核周囲型蛍光）→抗MPO抗体</strong>→<strong>顕微鏡的多発血管炎・好酸球性多発血管炎性肉芽腫症（EGPA）</strong>。</div><div class="exp-why"><strong>他の選択肢：</strong>抗核抗体（A）→SLE・強皮症など。p-ANCA（C）→顕微鏡的多発血管炎・EGPA。リウマトイド因子（D）→RA（RF = IgG-Fcに対するIgM抗体）。抗リン脂質抗体（E）→抗リン脂質抗体症候群・SLEです。</div>`,
+54:`<div class="exp-answer">解答：B. キメラ抗体</div><div class="exp-section">理屈で覚える「抗体医薬の4段階ヒト化」</div><div class="exp-body">抗体医薬のヒト化の程度（免疫原性が高い→低い）：<strong>マウス抗体（-omab）</strong>：完全マウス型→強い免疫原性。<strong>キメラ抗体（-ximab）</strong>：可変部マウス＋定常部ヒト（例：リツキシマブ・インフリキシマブ）。<strong>ヒト化抗体（-zumab）</strong>：CDRのみマウス＋それ以外ヒト（例：トラスツズマブ・ベバシズマブ）。<strong>完全ヒト型（-umab）</strong>：全体がヒト（例：アダリムマブ・デノスマブ）。</div><div class="exp-why"><strong>ハイブリドーマ（E）</strong>はマウスB細胞と骨髄腫細胞の融合体でモノクローナル抗体を産生する「工場」であり、抗体の種類ではありません。</div>`,
+55:`<div class="exp-answer">解答：B. TNF-α</div><div class="exp-section">理屈で覚える「抗TNF療法の代表薬一覧」</div><div class="exp-body"><strong>インフリキシマブ（Infliximab）</strong>はTNF-αに対する<strong>キメラ型モノクローナル抗体</strong>（-ximab）です。TNF-αを中和→関節リウマチ・IBD（クローン病・潰瘍性大腸炎）・乾癬・強直性脊椎炎に適応。抗TNF療法の欠点：結核の再活性化（使用前にTBスクリーニング必須）・易感染性・自己免疫様症状。</div><div class="exp-why"><strong>他の抗体医薬の標的：</strong>CD20（A）→リツキシマブ（RA・B細胞リンパ腫）。IL-6受容体（C）→トシリズマブ（RA）。HER2（D）→トラスツズマブ（乳がん）。VEGF（E）→ベバシズマブ（悪性腫瘍）です。</div>`,
+56:`<div class="exp-answer">解答：B. CD28 - CD80/86</div><div class="exp-section">理屈で覚える「T細胞活性化の2シグナルモデル」</div><div class="exp-body">T細胞活性化には<strong>2つのシグナル</strong>が必要：<strong>シグナル1（抗原特異的）</strong>：TCR-MHC/ペプチド複合体（CD4-MHC IIまたはCD8-MHC Iが安定化）。<strong>シグナル2（副刺激/共刺激）</strong>：<strong>CD28（T細胞）－CD80/B7.1またはCD86/B7.2（APC）</strong>→PI3K→Akt活性化→増殖・生存・サイトカイン産生増強。シグナル1だけ→アナジー（不応答）。</div><div class="exp-why"><strong>他の選択肢の役割：</strong>TCR-MHC（A）はシグナル1（抗原認識）。CD4-MHC II（C）は補助受容体（シグナル強化）。LFA-1-ICAM-1（D）は接着（シグナル1強化補助）。CTLA-4-CD80/86（E）は抑制シグナル（CD28と競合、親和性はCD28より高い）です。</div>`,
+57:`<div class="exp-answer">解答：B. CTLA-4　C. PD-1</div><div class="exp-section">理屈で覚える「免疫チェックポイント分子 = T細胞のブレーキ」</div><div class="exp-body"><strong>免疫チェックポイント分子（抑制性受容体）</strong>：<strong>CTLA-4（CD152）</strong>：T細胞活性化初期のブレーキ。CD28と同じCD80/86に結合するが<strong>親和性が高く</strong>→CD28のシグナルを競合的に阻害（免疫寛容・Treg機能に重要）。<strong>PD-1（CD279）</strong>：活性化T細胞のブレーキ。PD-L1/PD-L2に結合→TCRシグナルを抑制。腫瘍局所でPD-L1↑→T細胞疲弊。</div><div class="exp-why"><strong>抗チェックポイント療法：</strong>抗CTLA-4（イピリムマブ）・抗PD-1（ニボルマブ・ペムブロリズマブ）・抗PD-L1（アテゾリズマブ）→悪性黒色腫・肺がんなどに有効。CD28・ICOS・CD40Lは活性化シグナル分子です。</div>`,
+58:`<div class="exp-answer">解答：B. 胚中心</div><div class="exp-section">理屈で覚える「胚中心 = 高品質抗体を生産する工場」</div><div class="exp-body"><strong>胚中心（Germinal Center）</strong>はリンパ節の二次濾胞内に形成される特殊な微小環境です：①<strong>体細胞高頻度突然変異（AID依存）</strong>→抗体可変領域に変異導入。②<strong>親和性成熟</strong>：高親和性のB細胞が生き残り（FDCからの抗原シグナル）、低親和性は死（アポトーシス）。③<strong>クラススイッチ（AID依存）</strong>：IgM→IgG/IgA/IgE。④<strong>形質細胞（長寿命）とメモリーB細胞</strong>を産生。Tfh細胞がCD40L・IL-21でB細胞を補助。</div><div class="exp-why"><strong>他の場所の主な機能：</strong>傍濾胞領域（A）はT細胞の場。髄索（C）は形質細胞・マクロファージ。辺縁洞（D）は抗原の取り込み。HEV（E）はリンパ球の血管外への出入口です。</div>`,
+59:`<div class="exp-answer">解答：B. パターン認識受容体（PRRs）</div><div class="exp-section">理屈で覚える「自然炎症とPRRs」</div><div class="exp-body"><strong>自然炎症（sterile/natural inflammation）</strong>：感染がなくても細胞傷害・壊死で放出される<strong>DAMP（Damage-Associated Molecular Patterns）</strong>が炎症を誘発。DAMPの例：細胞内ATP・HMGB1・尿酸結晶・熱ショックタンパク・ミトコンドリアDNA。これらを認識するのが<strong>PRRs</strong>：TLR・NLR（NLRP3インフラマソーム）・RIG-I様受容体など。</div><div class="exp-why"><strong>他の選択肢：</strong>補体受容体（A）はC3b・C5a認識。Fc受容体（C）はIgFcドメイン認識。ケモカイン受容体（D）は白血球遊走に関与。インテグリン（E）は細胞接着分子です。</div>`,
+60:`<div class="exp-answer">解答：D. IL-10</div><div class="exp-section">理屈で覚える「TAMの矛盾 = がんを助けるマクロファージ」</div><div class="exp-body">腫瘍関連マクロファージ（TAM）は腫瘍微小環境の免疫抑制シグナルで<strong>M2型に分極化</strong>されます。M2型TAMが産生：<strong>IL-10</strong>（免疫抑制→T細胞不活化）・TGF-β（免疫抑制・EMT誘導）・VEGF（血管新生）・MMP（組織浸潤促進）。<strong>IL-10</strong>が直接がんの増殖を促すわけではありませんが、免疫監視を抑制することで間接的に増殖を助けます。</div><div class="exp-why"><strong>他の選択肢はM1型（抗腫瘍）マクロファージが産生：</strong>IL-12（A）はNK・T細胞活性化（抗腫瘍）。IFN-γ（B）はMHC-I誘導・マクロファージM1分極化（抗腫瘍）。TNF-α（C）は抗腫瘍作用あり（ただし慢性的には腫瘍促進にも）。IL-2（E）はT細胞増殖（抗腫瘍）です。</div>`,
+61:`<div class="exp-answer">解答：B. 発作性夜間ヘモグロビン尿症</div><div class="exp-section">理屈で覚える「PNH = 補体制御分子の欠損」</div><div class="exp-body"><strong>PNH（発作性夜間ヘモグロビン尿症）</strong>：造血幹細胞の<strong>PIG-A遺伝子体細胞変異</strong>→GPI錨タンパク（<strong>CD55/DAF・CD59/プロテクチン</strong>など）の欠損→補体制御ができない→<strong>赤血球・血小板・白血球が補体で傷害→溶血・血栓症・汎血球減少</strong>。特に夜間・睡眠中にpH低下→補体活性化→朝の血尿。治療：エクリズマブ（C5に対する抗体→MAC形成阻止）。</div><div class="exp-why"><strong>他の選択肢：</strong>自己免疫性溶血性貧血（A）→抗赤血球IgG（Coombs試験陽性）。遺伝性球状赤血球症（C）→スペクトリン欠損。再生不良性貧血（D）→造血幹細胞減少。鉄欠乏性貧血（E）→低色素性小球性貧血です。</div>`,
+62:`<div class="exp-answer">解答：C. 抗体依存性細胞介在性細胞傷害（ADCC）</div><div class="exp-section">理屈で覚える「ADCCの仕組み」</div><div class="exp-body"><strong>ADCC（Antibody-Dependent Cellular Cytotoxicity）</strong>：標的細胞にIgGが結合→NK細胞・単球・好中球などの<strong>FcγRIII（CD16）が認識</strong>→パーフォリン・グランザイムを放出→標的細胞を傷害。NK細胞が主要なエフェクター細胞。<strong>トラスツズマブ（抗HER2）・リツキシマブ（抗CD20）</strong>などの抗体医薬の治療効果の一部はADCCを介しています。</div><div class="exp-why"><strong>用語の整理：</strong>オプソニン化（A）→食細胞への貪食促進。中和作用（B）→感染・毒素を阻止。CDC（補体依存性傷害）（D）→MACによる溶解。アポトーシス（E）はFasL・グランザイムBで誘導される細胞死です。</div>`,
+63:`<div class="exp-answer">解答：B. インテグラーゼ</div><div class="exp-section">理屈で覚える「HIVのライフサイクルと各酵素の役割」</div><div class="exp-body">HIVのライフサイクルと抗HIV療法の標的：①CD4+CXCR4/CCR5に結合→fusion→②<strong>逆転写酵素</strong>：RNAゲノム→DNA（ヌクレオシド逆転写酵素阻害薬：NRTI・NNRTI）。③<strong>インテグラーゼ</strong>：DNA→宿主ゲノムへ組み込み（<strong>インテグラーゼ阻害薬：INSTIドルテグラビル等</strong>）。④転写・翻訳→ウイルスタンパク前駆体。⑤<strong>プロテアーゼ</strong>：成熟ウイルス粒子形成（プロテアーゼ阻害薬：PI）。</div><div class="exp-why"><strong>誤りの選択肢：</strong>逆転写酵素（A）はRNAをDNAに変換する段階。プロテアーゼ（C）はウイルスタンパクの成熟化。DNAポリメラーゼ（D）・RNAポリメラーゼ（E）は宿主の酵素でHIVの主要な治療標的ではありません。</div>`,
+64:`<div class="exp-answer">解答：A. Th1細胞</div><div class="exp-section">理屈で覚える「細胞内寄生菌対策 = 細胞性免疫の仕事」</div><div class="exp-body">結核菌など<strong>細胞内に逃げ込む病原体</strong>には抗体（液性免疫）は届かないため、<strong>細胞性免疫が必須</strong>です：<strong>Th1細胞→IFN-γ産生→マクロファージ活性化（M1型）</strong>→活性酸素・NOによる殺菌↑・リソソーム融合促進→肉芽腫形成。BCGワクチンは結核菌の弱毒株→Th1応答を誘導。IL-12・IFN-γの受容体欠損→<strong>分岐結核菌易感染性</strong>。</div><div class="exp-why"><strong>他のT細胞サブセット：</strong>Th2（B）は細胞外寄生虫・アレルギー。Th17（C）は細菌・真菌（細胞外）。Treg（D）は免疫抑制。Tfh（E）はB細胞への抗体産生補助です。</div>`,
+65:`<div class="exp-answer">解答：B. パーフォリン</div><div class="exp-section">理屈で覚える「CTLの2大殺傷機構」</div><div class="exp-body">CTL（細胞傷害性T細胞）の殺傷機構：①<strong>穿孔タンパク経路</strong>：<strong>パーフォリン</strong>が標的細胞膜に孔を開ける→<strong>グランザイム（セリンプロテアーゼ）</strong>が侵入→カスパーゼを活性化→<strong>アポトーシス</strong>誘導。②<strong>Fas経路</strong>：CTLのFasリガンド→標的細胞のFas→カスパーゼ8→アポトーシス。③IFN-γ・TNF-α産生による間接的傷害。</div><div class="exp-why"><strong>用語の混同注意：</strong>グランザイム（A）は孔を通って入る「毒素」でアポトーシスを誘導する。<strong>パーフォリン（B）が穴を開けて（pore-forming）グランザイムを取り込ませる</strong>。FasL（C）はFas経路で使う。TNF-α・IFN-γは間接的な傷害です。</div>`,
+66:`<div class="exp-answer">解答：C. TdT</div><div class="exp-section">理屈で覚える「TCR多様性の生成 = Ig多様性と共通メカニズム」</div><div class="exp-body">TCRの多様性形成もIgと同様のメカニズムです：①<strong>RAG1/RAG2</strong>がV-D-J遺伝子断片のDNAを切断・組み換え（V(D)J組み換え）。②<strong>TdT</strong>が切断面にランダムなヌクレオチド（N領域）を挿入→ジャンクション多様性を生む。③組み合わせ多様性（Vα・Vβの多数の遺伝子断片の組み合わせ）。④TCRではAIDによる体細胞高頻度突然変異は<strong>起こらない</strong>（Igとの違い）。</div><div class="exp-why"><strong>Igとの違い：</strong>TCRにはクラススイッチも体細胞高頻度突然変異もない。AID（D）はIgのクラススイッチ・体細胞高頻度突然変異に特有です。</div>`,
+67:`<div class="exp-answer">解答：B. ITAM</div><div class="exp-section">理屈で覚える「ITAMとITIM = 免疫受容体のシグナルのon/off」</div><div class="exp-body"><strong>ITAM（Immunoreceptor Tyrosine-based Activation Motif）</strong>：YxxL/Iのモチーフが2回繰り返される→<strong>活性化シグナル</strong>を伝達。Igα/Igβ（BCR）・CD3ζ鎖・FcγRIIa・FcεRI等が保有。リン酸化→Syk・ZAP-70（チロシンキナーゼ）を動員→下流シグナル活性化。<strong>ITIM</strong>（Inhibitory）→SHP-1・SHIPを動員→<strong>抑制シグナル</strong>。FcγRIIb・KIR（NK細胞）等が保有。</div><div class="exp-why"><strong>他の構造ドメイン：</strong>Death Domain（C）はFas・TRADD・DR等のアポトーシスシグナル分子が持つ。SH2ドメイン（D）はホスホチロシンへの結合。キナーゼドメイン（E）はリン酸化を担う触媒部位です。</div>`,
+68:`<div class="exp-answer">解答：B. CD3</div><div class="exp-section">理屈で覚える「TCR複合体 = TCR+CD3の協働」</div><div class="exp-body">TCR複合体の構成：<strong>TCR（αβまたはγδ）</strong>：抗原（MHC-ペプチド）を認識するが細胞質内ドメインが短くシグナルを直接送れない→<strong>CD3（γ・δ・ε・ζ鎖の複合体）</strong>と会合→CD3のITAMがZAP-70をリクルート→PLCγ・PI3K→T細胞活性化。CD4（C）はMHC class IIの補助受容体。CD8（D）はMHC class Iの補助受容体。どちらもLckを活性化してシグナルを増強します。</div><div class="exp-why"><strong>BcrとTCRの類似点：</strong>BCR→Igα/Igβ（ITAMシグナル）→Syk・BTK活性化。TCR→CD3ζ（ITAMシグナル）→ZAP-70活性化。どちらも受容体単体ではシグナルを伝えられません。</div>`,
+69:`<div class="exp-answer">解答：B. HLA</div><div class="exp-section">理屈で覚える「MHCとHLAの関係」</div><div class="exp-body"><strong>MHC（主要組織適合遺伝子複合体）</strong>はすべての脊椎動物で保存された遺伝子領域です。ヒトのMHCは<strong>HLA（Human Leukocyte Antigen）</strong>と呼ばれ、<strong>第6染色体短腕</strong>に位置します。<strong>HLA-A・B・C</strong>（class I）：すべての有核細胞に発現→CD8⁺T細胞に提示。<strong>HLA-DR・DQ・DP</strong>（class II）：APC（樹状細胞・マクロファージ・B細胞）に発現→CD4⁺T細胞に提示。</div><div class="exp-why"><strong>他の選択肢：</strong>H-2（A）はマウスのMHCです。Rh（C）・ABO（D）は赤血球の血液型抗原。CD（E）は細胞表面抗原の分類法（Cluster of Differentiation）です。</div>`,
+70:`<div class="exp-answer">解答：B. α鎖とβ2ミクログロブリンからなる</div><div class="exp-section">理屈で覚える「MHC-IとMHC-IIの構造の違い」</div><div class="exp-body"><strong>MHC class I構造：</strong><strong>α鎖（膜貫通型重鎖）＋β2ミクログロブリン（非共有結合）</strong>。ペプチド結合溝は<strong>α1とα2ドメイン</strong>で形成（C は誤り）。8〜11アミノ酸の短いペプチドを結合（D は長いが誤り）。すべての有核細胞に発現（赤血球には少ない、E は誤り）。<strong>MHC class II構造：</strong>α鎖＋β鎖のヘテロ二量体（A は逆）。ペプチド結合溝はα1＋β1ドメインで形成。</div><div class="exp-why"><strong>覚え方：</strong>「class I = α一本＋β2M（一人で持ち運ぶ）」「class II = α＋β（二人で持ち合う）」。</div>`,
+71:`<div class="exp-answer">解答：B. HLA分子による抗原ペプチドの提示能に差があるため</div><div class="exp-section">理屈で覚える「HLAと疾患感受性」</div><div class="exp-body">HLA分子のペプチド結合溝には多型性（polymorphism）があり、<strong>特定のHLAアレルは特定のペプチドを結合できる・できない</strong>という違いがあります。あるHLAが自己ペプチド（または交差反応する微生物ペプチド）を特に効率よく提示すると→特定の自己反応性T細胞が活性化→自己免疫疾患のリスクが高まります。HLA-B27と強直性脊椎炎、HLA-DR4とRAなどが代表例です。</div><div class="exp-why"><strong>誤りの選択肢：</strong>HLAは病原体受容体ではない（A）。ウイルス遺伝子との相同性（C）は分子相同性の一部概念だが正確でない。HLA自体が自己抗体の標的（D）は誤り。HLAが補体を活性化（E）も直接的な機序ではありません。</div>`,
+72:`<div class="exp-answer">解答：B. HLA-B27</div><div class="exp-section">理屈で覚える「HLAと疾患の対応表（頻出）」</div><div class="exp-body">HLAと疾患の強い相関（相対危険度）：<strong>HLA-B27（class I）</strong>→<strong>強直性脊椎炎</strong>（相対危険度〜100倍）・反応性関節炎・虹彩毛様体炎。<strong>HLA-DR4（class II）</strong>→関節リウマチ・1型糖尿病。<strong>HLA-DR2（DQB1*0602）</strong>→SLE・多発性硬化症・ナルコレプシー。<strong>HLA-DQ8（DQB1*0302）</strong>→1型糖尿病・セリアック病。</div><div class="exp-why"><strong>覚え方：</strong>「B27＝強直性脊椎炎（背骨がB27で固まる）」「DR4＝RA（リウマチは4つ（四十肩・関節など））」。</div>`,
+73:`<div class="exp-answer">解答：B. IV型コラーゲン（基底膜）</div><div class="exp-section">理屈で覚える「グッドパスチャー症候群 = 肺と腎の両方が攻撃される」</div><div class="exp-body"><strong>グッドパスチャー症候群</strong>：<strong>IV型コラーゲンのα3鎖（NC1ドメイン）</strong>に対する自己抗体（抗GBM抗体）→腎糸球体基底膜と肺胞基底膜に共通して存在→<strong>II型アレルギー</strong>→補体活性化・好中球集積→<strong>急速進行性糸球体腎炎＋肺出血</strong>。蛍光抗体法で糸球体に<strong>線状（linear）沈着</strong>が特徴（II型）。</div><div class="exp-why"><strong>他の選択肢と疾患：</strong>デスモグレイン（A）→天疱瘡（II型）。TSH受容体（C）→グレーブス病（II型、刺激型）。アセチルコリン受容体（D）→重症筋無力症（II型、阻害型）。血小板膜糖タンパク（E）→ITPです。</div>`,
+74:`<div class="exp-answer">解答：D. IV型アレルギー</div><div class="exp-section">理屈で覚える「接触皮膚炎のメカニズム」</div><div class="exp-body"><strong>接触皮膚炎</strong>はハプテン（金属イオン・化学物質・薬剤）が皮膚タンパクに結合→新抗原として樹状細胞が認識→リンパ節でT細胞を感作→再暴露時に感作T細胞が皮膚に遊走→<strong>遅延型（IV型）アレルギー反応</strong>。反応が<strong>48〜72時間後</strong>にピークに達します（遅延の理由：T細胞が遊走してきてサイトカインを産生するのに時間がかかる）。パッチテスト（貼付試験）で診断します。</div><div class="exp-why"><strong>「遅延」の覚え方：</strong>「T細胞は現場（皮膚）に向かうのが遅い（72時間かかる）」→ツベルクリン反応も同じ機序。</div>`,
+75:`<div class="exp-answer">解答：C. IgG4（遮断抗体）</div><div class="exp-section">理屈で覚える「脱感作療法の免疫学的機序」</div><div class="exp-body">脱感作療法（アレルゲン免疫療法）のメカニズム：①アレルゲンを少量から漸増投与→<strong>IgG4（遮断抗体）が誘導</strong>→アレルゲンと競合してIgEへの抗原提示を阻害→肥満細胞脱顆粒を防ぐ。②Treg誘導→IL-10・TGF-β産生↑→アレルギー性炎症抑制。③<strong>IgE産生の減少</strong>→長期的な寛解。スギ花粉症の舌下免疫療法が普及しています。</div><div class="exp-why"><strong>他の選択肢：</strong>IgE（A）はむしろ脱感作で減少させたい標的。IgM（B）は初期応答の抗体。IgD（D）はB細胞受容体（機能不明確）。補体結合性IgG（E）はIgG1/3で炎症促進になる可能性があります。</div>`,
+76:`<div class="exp-answer">解答：C. PD-L1</div><div class="exp-section">理屈で覚える「がんはなぜ免疫から逃げられるのか」</div><div class="exp-body"><strong>PD-L1（CD274/B7-H1）</strong>は正常組織でも発現しますが、<strong>多くのがん細胞でIFN-γシグナルにより過剰発現</strong>します→腫瘍浸潤T細胞のPD-1に結合→T細胞のTCRシグナルを抑制→<strong>T細胞疲弊・不応答</strong>→がんが免疫監視を回避。<strong>抗PD-1（ニボルマブ・ペムブロリズマブ）</strong>・<strong>抗PD-L1（アテゾリズマブ・デュルバルマブ）</strong>でこのブレーキを解除→免疫チェックポイント療法。</div><div class="exp-why"><strong>他の選択肢：</strong>CD80（A）・CD86（B）はT細胞の<strong>活性化</strong>共刺激分子（B7ファミリーの活性化側）。CTLA-4（D）はT細胞側の抑制受容体。FasL（E）はT細胞やNKが標的細胞を殺す分子です。</div>`,
+77:`<div class="exp-answer">解答：B. 免疫寛容（トレランス）</div><div class="exp-section">理屈で覚える「免疫寛容の2つの場所」</div><div class="exp-body"><strong>免疫寛容（immunological tolerance）</strong>：免疫系が特定の抗原（主に自己抗原）に反応しない状態。<strong>中枢性寛容</strong>：胸腺（T細胞）・骨髄（B細胞）での自己反応性リンパ球の除去（クローン除去）。<strong>末梢性寛容</strong>：アナジー（共刺激なし）・Treg（IL-10・TGF-β）・クローン除去（FasL誘導アポトーシス）。免疫寛容の破綻→<strong>自己免疫疾患</strong>。</div><div class="exp-why"><strong>他の選択肢：</strong>免疫不全（A）は免疫応答全般が低下。免疫記憶（C）は二次応答の増強。免疫監視（D）はがん細胞の排除。免疫排除（E）は非標準的な用語です。</div>`,
+78:`<div class="exp-answer">解答：C. 内弾性板近傍の肉芽腫と巨細胞</div><div class="exp-section">理屈で覚える「巨細胞性動脈炎 = 中〜大型血管の肉芽腫性血管炎」</div><div class="exp-body"><strong>巨細胞性動脈炎（側頭動脈炎、GCA）</strong>：50歳以上の高齢者に多い大型・中型血管炎。病理：<strong>動脈の内弾性板付近の肉芽腫（類上皮細胞・多核巨細胞）</strong>・全層性炎症。症状：頭痛・顎跛行・視力障害（眼動脈閉塞→失明）・リウマチ性多発筋痛症の合併。CRP・ESRが著明に上昇。治療：ステロイド（視力障害予防のため早期開始が重要）。</div><div class="exp-why"><strong>他の選択肢：</strong>フィブリノイド壊死（A）→小型ANCA関連血管炎・リウマチ性疾患の血管炎。壊死性肉芽腫（B）→ウェグナー肉芽腫症。好酸球浸潤（D）→EGPA（旧チャーグ・ストラウス）。免疫複合体沈着（E）→III型アレルギー性血管炎です。</div>`,
+79:`<div class="exp-answer">解答：A. 筋細胞の変性とリンパ球浸潤</div><div class="exp-section">理屈で覚える「PM vs DM = 筋炎の2型の組織学的違い」</div><div class="exp-body"><strong>多発性筋炎（PM）の組織学的特徴：</strong><strong>筋細胞の変性・壊死とCD8⁺CTLを中心とするリンパ球浸潤</strong>（筋細胞内または筋線維を直接囲む）→細胞傷害性T細胞が主役の自己免疫性筋炎。<strong>皮膚筋炎（DM）との違い：</strong>DM→血管周囲のリンパ球浸潤・毛細血管障害・筋周囲炎が主体（CD4⁺T細胞・Bリンパ球が主役）、筋細胞内部へのCTL浸潤は少ない。</div><div class="exp-why"><strong>誤りの選択肢：</strong>血管炎による梗塞（B）はDMの血管障害に近いが梗塞が主体ではない。好中球浸潤（C）は化膿性筋炎（細菌感染）。肉芽腫（D）はサルコイドーシスや感染性筋炎。アミロイド沈着（E）は封入体筋炎の特徴です。</div>`,
+80:`<div class="exp-answer">解答：B. CD154 (CD40リガンド)</div><div class="exp-section">理屈で覚える「CD40-CD40L = クラススイッチに必須のシグナル」</div><div class="exp-body"><strong>高IgM症候群</strong>：IgMは正常〜高値だが<strong>IgG・IgA・IgEが著減</strong>する免疫不全。<strong>X連鎖高IgM症候群（HIGM1）の原因：CD154（CD40リガンド）変異</strong>→T細胞のCD40L欠損→B細胞のCD40への結合不能→<strong>クラススイッチが起こらない（IgMのまま）</strong>→胚中心が形成されず体細胞高頻度突然変異も欠如。また肺炎球菌・ニューモシスチス感染にも易感染性。</div><div class="exp-why"><strong>他の高IgM症候群の原因：</strong>CD40変異（A）→常染色体劣性型HIGM（CD40L変異のX連鎖型が最多）。AID変異（C）→胚中心反応欠如（常染色体劣性型）。UNG変異（D）→軽度の高IgM症候群（AID経路の下流）。IKK欠損（E）はNF-κB経路の異常（外胚葉異形成症＋免疫不全）です。</div>`
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+const WRONG_KEY = 'patho2-wrong-data';
+const PROG_KEY  = 'patho2-progress';
+
+let state = {
+  currentIndex:0, mode:'quiz', answered:{}, wrongData:{},
+  reviewQueue:[], selectedOptions:new Set()
+};
+
+async function saveWrong(){try{await window.storage.set(WRONG_KEY,JSON.stringify(state.wrongData));}catch(e){}}
+async function saveProg(){try{await window.storage.set(PROG_KEY,JSON.stringify({currentIndex:state.currentIndex,mode:state.mode,answered:state.answered,reviewQueue:state.reviewQueue}));}catch(e){}}
+async function loadStorage(){
+  try{const w=await window.storage.get(WRONG_KEY);if(w)state.wrongData=JSON.parse(w.value);}catch(e){state.wrongData={};}
+  try{const p=await window.storage.get(PROG_KEY);if(p){const d=JSON.parse(p.value);state.currentIndex=d.currentIndex||0;state.mode=d.mode||'quiz';state.answered=d.answered||{};state.reviewQueue=d.reviewQueue||[];}}catch(e){}
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function currentQuestion(){return state.mode==='quiz'?QUESTIONS[state.currentIndex]:QUESTIONS.find(q=>q.id===state.reviewQueue[state.currentIndex]);}
+function totalCount(){return state.mode==='quiz'?QUESTIONS.length:state.reviewQueue.length;}
+function labelOf(i){return['A','B','C','D','E'][i];}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  const q=currentQuestion();
+  if(!q){showCompletion();return;}
+  const badge=document.getElementById('mode-badge');
+  badge.textContent=state.mode==='quiz'?'QUIZ':'REVIEW';
+  badge.className='mode-badge '+(state.mode==='quiz'?'mode-quiz':'mode-review');
+  const pct=Math.round((state.currentIndex/totalCount())*100);
+  document.getElementById('progress-text').textContent=`問題 ${state.currentIndex+1} / ${totalCount()}`;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('q-num').textContent='Q'+q.id;
+  document.getElementById('q-tag').textContent=q.multi?'複数選択':'単一選択';
+  document.getElementById('q-text').textContent=q.text;
+  document.getElementById('q-hint').textContent=q.multi?`※ ${q.correct.length}つ選んでください`:'';
+  document.getElementById('btn-prev').disabled=state.currentIndex===0;
+  document.getElementById('btn-next').disabled=state.currentIndex>=totalCount()-1;
+  const prev=state.answered[q.id];
+  state.selectedOptions=prev?new Set(prev.selected):new Set();
+  renderOptions(q,prev);renderResult(q,prev);renderWrongPanel();
+}
+
+function renderOptions(q,prev){
+  const list=document.getElementById('options-list');
+  list.innerHTML='';
+  const answered=!!prev;
+  q.options.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='opt';
+    if(answered)div.classList.add('disabled');
+    if(answered){if(q.correct.includes(i))div.classList.add('correct');else if(prev.selected.includes(i))div.classList.add('wrong');}
+    else{if(state.selectedOptions.has(i))div.classList.add('selected');}
+    div.innerHTML=`<span class="opt-label">${labelOf(i)}</span><span class="opt-text">${opt.replace(/^[A-E]\. /,'')}</span>`;
+    if(!answered)div.onclick=()=>toggleOption(i,q);
+    list.appendChild(div);
+  });
+  const sb=document.getElementById('submit-btn');
+  sb.style.display=answered?'none':'block';
+  sb.disabled=state.selectedOptions.size===0;
+  const nb=document.getElementById('btn-next2');
+  nb.style.display=answered?'block':'none';
+}
+
+function toggleOption(i,q){
+  if(q.multi){if(state.selectedOptions.has(i))state.selectedOptions.delete(i);else state.selectedOptions.add(i);}
+  else{state.selectedOptions=new Set([i]);}
+  renderOptions(q,null);
+  document.getElementById('submit-btn').disabled=state.selectedOptions.size===0;
+}
+
+function renderResult(q,prev){
+  const box=document.getElementById('result-box');
+  const expBox=document.getElementById('explanation-box');
+  if(!prev){box.style.display='none';expBox.style.display='none';return;}
+  box.style.display='block';
+  if(prev.isCorrect){box.className='result-box show correct';box.innerHTML=`<div class="result-title">✅ 正解！</div>`;}
+  else{const ans=q.correct.map(c=>labelOf(c)+'. '+q.options[c].replace(/^[A-E]\. /,'')).join('、');box.className='result-box show wrong';box.innerHTML=`<div class="result-title">❌ 不正解</div><div class="result-answer">正解：${ans}</div>`;}
+  const exp=EXPLANATIONS[q.id];
+  if(exp){expBox.style.display='block';expBox.innerHTML=exp;}else{expBox.style.display='none';}
+}
+
+function renderWrongPanel(){
+  const list=document.getElementById('wrong-list');
+  const entries=Object.entries(state.wrongData).map(([id,d])=>({id:parseInt(id),count:d.count}));
+  if(entries.length===0){list.innerHTML='<div class="wrong-empty">まだ間違えた問題はありません</div>';return;}
+  entries.sort((a,b)=>b.count-a.count||a.id-b.id);
+  const groups=[{label:'★★★ 3回以上',cls:'stars-3',items:[]},{label:'★★ 2回',cls:'stars-2',items:[]},{label:'★ 1回',cls:'stars-1',items:[]}];
+  entries.forEach(e=>{if(e.count>=3)groups[0].items.push(e);else if(e.count===2)groups[1].items.push(e);else groups[2].items.push(e);});
+  const currentQ=currentQuestion();
+  list.innerHTML=groups.filter(g=>g.items.length>0).map(g=>`
+    <div class="wrong-group ${g.cls}">
+      <div class="wrong-group-label">${g.label}</div>
+      ${g.items.map(e=>{const q=QUESTIONS.find(q=>q.id===e.id);const isActive=currentQ&&currentQ.id===e.id;return`<div class="wrong-item${isActive?' active':''}" onclick="jumpToQuestion(${e.id})"><span class="wi-num">Q${e.id}</span><span class="wi-text">${q?q.text.substring(0,20)+'…':''}</span><span class="wi-stars">${e.count>=3?'★★★':e.count===2?'★★':'★'}</span></div>`;}).join('')}
+    </div>`).join('');
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+async function submitAnswer(){
+  const q=currentQuestion();
+  if(!q||state.selectedOptions.size===0)return;
+  const selected=Array.from(state.selectedOptions).sort();
+  const correct=[...q.correct].sort();
+  const isCorrect=selected.length===correct.length&&selected.every((v,i)=>v===correct[i]);
+  state.answered[q.id]={selected,isCorrect};
+  if(!isCorrect){if(!state.wrongData[q.id])state.wrongData[q.id]={count:0};state.wrongData[q.id].count++;await saveWrong();}
+  await saveProg();render();
+}
+async function goTo(idx){
+  if(idx<0||idx>=totalCount())return;
+  state.currentIndex=idx;await saveProg();
+  document.getElementById('completion-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='block';
+  render();
+}
+function jumpTo(val){
+  const n=parseInt(val);if(isNaN(n))return;
+  if(state.mode==='quiz'){const idx=n-1;if(idx>=0&&idx<QUESTIONS.length)goTo(idx);}
+  else{const idx=state.reviewQueue.indexOf(n);if(idx!==-1)goTo(idx);else if(n>=1&&n<=totalCount())goTo(n-1);}
+}
+function jumpToQuestion(qId){
+  if(state.mode==='quiz'){const idx=QUESTIONS.findIndex(q=>q.id===qId);if(idx!==-1)goTo(idx);}
+  else{const idx=state.reviewQueue.indexOf(qId);if(idx!==-1)goTo(idx);}
+}
+async function restartAll(){
+  state.currentIndex=0;state.mode='quiz';state.answered={};state.reviewQueue=[];state.selectedOptions=new Set();
+  await saveProg();
+  document.getElementById('completion-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='block';render();
+}
+async function resetAll(){
+  if(!confirm('全ての記録（間違え履歴・進捗）をリセットしますか？'))return;
+  state={currentIndex:0,mode:'quiz',answered:{},wrongData:{},reviewQueue:[],selectedOptions:new Set()};
+  try{await window.storage.delete(WRONG_KEY);}catch(e){}
+  try{await window.storage.delete(PROG_KEY);}catch(e){}
+  document.getElementById('completion-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='block';render();
+}
+async function startReview(){
+  const entries=Object.entries(state.wrongData).map(([id,d])=>({id:parseInt(id),count:d.count})).sort((a,b)=>b.count-a.count||a.id-b.id);
+  if(!entries.length){alert('間違えた問題がありません！');return;}
+  state.mode='review';state.reviewQueue=entries.map(e=>e.id);state.currentIndex=0;state.answered={};state.selectedOptions=new Set();
+  await saveProg();
+  document.getElementById('completion-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='block';render();
+}
+function showCompletion(){
+  document.getElementById('quiz-area').style.display='none';
+  const screen=document.getElementById('completion-screen');screen.classList.add('show');
+  const wrongCount=Object.keys(state.wrongData).length;
+  const answeredCount=Object.keys(state.answered).length;
+  const correctCount=Object.values(state.answered).filter(a=>a.isCorrect).length;
+  if(state.mode==='quiz'){
+    document.getElementById('comp-icon').textContent=wrongCount===0?'🏆':'📚';
+    document.getElementById('comp-title').textContent=wrongCount===0?'全問正解！':'クイズ完了！';
+    document.getElementById('comp-sub').textContent=wrongCount===0?'おめでとうございます！全問正解しました！':'間違えた問題を確認して、復習しましょう。';
+    document.getElementById('comp-stats').innerHTML=`<div class="stat-box"><div class="stat-num" style="color:var(--green)">${correctCount}</div><div class="stat-label">正解</div></div><div class="stat-box"><div class="stat-num" style="color:var(--red)">${answeredCount-correctCount}</div><div class="stat-label">不正解</div></div><div class="stat-box"><div class="stat-num" style="color:var(--accent)">${answeredCount}</div><div class="stat-label">回答済み</div></div>`;
+    document.getElementById('btn-review').style.display=wrongCount>0?'block':'none';
+  }else{
+    document.getElementById('comp-icon').textContent='✅';
+    document.getElementById('comp-title').textContent='復習完了！';
+    document.getElementById('comp-sub').textContent='間違えた問題の復習が終わりました。';
+    document.getElementById('comp-stats').innerHTML=`<div class="stat-box"><div class="stat-num" style="color:var(--green)">${correctCount}</div><div class="stat-label">正解</div></div><div class="stat-box"><div class="stat-num" style="color:var(--red)">${answeredCount-correctCount}</div><div class="stat-label">不正解</div></div>`;
+    document.getElementById('btn-review').style.display='none';
+  }
+  renderWrongPanel();
+}
+async function init(){
+  await loadStorage();
+  if(state.mode==='review'&&state.reviewQueue.length===0){state.mode='quiz';state.currentIndex=0;}
+  if(state.currentIndex>=totalCount()&&totalCount()>0){showCompletion();renderWrongPanel();}
+  else render();
+}
+init();
+</script>
+</body>
+</html>
